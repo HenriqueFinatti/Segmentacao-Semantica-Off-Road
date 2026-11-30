@@ -720,9 +720,9 @@ assegura que o sistema não apenas "enxergue" o caminho, mas o faça com a agili
 A análise do processo de convergência do modelo DeepLabv3+ demonstra a eficácia do treinamento 
 e a rápida estabilização dos parâmetros da rede para a identificação de trilhas \textit{off-road}. 
 Evidências do gráfico de convergência indicam que a função de perda (\textit{loss}) 
-apresentou uma trajetória decrescente contínua, atingindo seu valor mínimo na $16^{\text{a}}$ 
-época, momento em que o mecanismo de \textit{early stopping} interrompeu a otimização após um 
-tempo total de $57\text{ minutos e } 13\text{ segundos}$. Concomitantemente, 
+apresentou uma trajetória decrescente contínua. O maior mIoU de validação foi obtido na $16^{\text{a}}$ 
+época, cujos pesos foram preservados como modelo final, e o mecanismo de \textit{early stopping} encerrou o 
+treinamento após $5$ épocas consecutivas sem melhora, com tempo total de $57\text{ minutos e } 13\text{ segundos}$. Concomitantemente, 
 a acurácia de validação alcançou o pico de $99,08\%$ ($0,9908$), 
 enquanto o índice \textbf{mIoU} atingiu a marca de $97,16\%$ ($0,9716$), 
 apresentando comportamento equivalente entre os conjuntos de treinamento e validação. 
@@ -780,8 +780,9 @@ de segmentação semântica para identificação de trilhas \textit{off-road}.
 Evidências extraídas do gráfico de convergência indicam que a função \textit{loss} apresentou um 
 declínio contínuo e progressivo, enquanto a acurácia de validação atingiu o valor 
 máximo de $98,51\%$ ($0,9851$) e o índice \textbf{mIoU} alcançou o 
-pico de $95,48\%$ ($0,9548$) na $19^{\text{a}}$ época, momento em que o 
-treinamento foi concluído após $1\text{ hora}, 10\text{ minutos e } 29\text{ segundos}$. A estreita 
+pico de $95,48\%$ ($0,9548$) na $19^{\text{a}}$ época, cujos pesos foram preservados como modelo final; 
+o \textit{early stopping} encerrou o treinamento após $5$ épocas consecutivas sem melhora, totalizando 
+$1\text{ hora}, 10\text{ minutos e } 29\text{ segundos}$. A estreita 
 aderência entre as curvas de aprendizado dos conjuntos de treinamento e 
 validação confirma a consistência do desempenho sem a ocorrência de 
 sobreajuste (\textit{overfitting}), demonstrando que o processo de 

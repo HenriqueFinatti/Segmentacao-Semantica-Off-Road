@@ -1,7 +1,7 @@
 # TODO — Revisão do artigo (Artigo/main.tex)
 
 Linhas referentes a `Artigo/main.tex`. Caminhos de código relativos à raiz do repositório.
-Números de linha referem-se à versão original do `main.tex`. Deslocamentos após as correções: a partir da l. 215, +1 (item 2); a partir da l. 623, +16 no total (parágrafo do item 4); a partir da l. 645, +24 no total (parágrafo do item 6).
+Números de linha referem-se à versão original do `main.tex`. Deslocamentos após as correções: a partir da l. 215, +1 (item 2); a partir da l. 623, +16 no total (parágrafo do item 4); a partir da l. 645, +24 no total (parágrafo do item 6); a partir da l. 761, +25 no total (item 7).
 
 ## Datasets
 
@@ -39,7 +39,7 @@ Números de linha referem-se à versão original do `main.tex`. Deslocamentos ap
   - Texto (l. 610–690): nenhuma menção a otimizador, learning rate, batch, pesos de classe, função de perda, early stopping/paciência.
   - Código: `modules/training/trainer/trainer.py` l. 50–51 (`CrossEntropyLoss` com `Class_Weights`), l. 93 (Adam); `configs/settings.json` l. 2, 8–12 (EarlyStopping, Patience 5, BATCH_SIZE 4, Image_Size 512, Learning_Rate 1e-4, Class_Weights [1.0, 9.0]).
 
-- [ ] **7. Early stopping descrito pela loss e parando na melhor época**
+- [x] **7. Early stopping descrito pela loss e parando na melhor época** → mecanismo corrigido; números de época pendentes (ver "A fazer na máquina final").
   - Texto (l. 698–701): "loss [...] atingindo seu valor mínimo na 16ª época, momento em que o mecanismo de early stopping interrompeu a otimização".
   - Texto (l. 758–760): "mIoU alcançou o pico [...] na 19ª época, momento em que o treinamento foi concluído".
   - Código: `modules/training/earlyStopping/early_stopping.py` l. 12–27 (monitora o mIoU, não a loss; para após `Patience` épocas sem melhora, logo a época final ≠ época do melhor valor); `modules/training/trainer/trainer.py` l. 136, 185–187; `metrics_tracker.py` l. 103–108 (critério = mIoU de validação).
@@ -217,3 +217,8 @@ Números de linha referem-se à versão original do `main.tex`. Deslocamentos ap
   - Incluir os três datasets usados: Freiburg Forest, Synthetic Offroad e CaSSeD (no ambiente de desenvolvimento não há imagens do CaSSeD).
   - Máscaras em `dataset/*/mask` são gravadas com trilha = 1 (ficam pretas se abertas direto); converter para 0/255 ao montar a figura.
   - Posicionar na Metodologia e remover `imagens/YamahaDataset.png` (l. 314–319).
+
+- [ ] **Conferir épocas e tempos de treinamento (item 7)**
+  - Texto (Resultados, DeepLabv3+): melhor época 16ª e tempo total 57 min 13 s.
+  - Texto (Resultados, FCN): melhor época 19ª e tempo total 1 h 10 min 29 s.
+  - Conferir em `results/configuracoes/<id>/statistics/stats.md` ("Total de Épocas", mensagem da melhor época, "Tempo Total"): melhor época = maior mIoU de validação; época final = melhor + 5.
