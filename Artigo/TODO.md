@@ -1,6 +1,7 @@
 # TODO — Revisão do artigo (Artigo/main.tex)
 
 Linhas referentes a `Artigo/main.tex`. Caminhos de código relativos à raiz do repositório.
+Números de linha referem-se à versão original do `main.tex`; a correção do item 2 acrescentou uma linha, então a partir da l. 215 os números atuais são +1.
 
 ## Datasets
 
@@ -9,7 +10,7 @@ Linhas referentes a `Artigo/main.tex`. Caminhos de código relativos à raiz do 
   - [x] Texto (l. 481–482): "a FCN servirá como o baseline [...] nos datasets Freiburg Forest e YAMAHA". → corrigido.
   - Código: `modules/dataset/dataset_service.py` l. 23–27 (`DATASET_NAMES` = Freiburg_Forest, Synthetic_Offroad, CaSSeD); `configs/settings.json` (`Datasets_Labels` sem YAMAHA).
 
-- [ ] **2. Objetivo e fluxo da introdução omitem datasets usados e o treino da FCN**
+- [x] **2. Objetivo e fluxo da introdução omitem datasets usados e o treino da FCN** → corrigido.
   - Texto (l. 213–214): "treinar o modelo DeepLabv3+ utilizando o dataset Freiburg Forest e integrar dados sintéticos".
   - Texto (l. 223): "pré-processamento das 200 imagens do dataset Freiburg Forest".
   - Código: `configs/settings.json` l. 4–6 (`Freiburg_Forest`, `Synthetic_Offroad`, `CaSSeD` = true); `modules/models/registry.py` l. 6–9 (FCN e DeepLabV3+ treinados).

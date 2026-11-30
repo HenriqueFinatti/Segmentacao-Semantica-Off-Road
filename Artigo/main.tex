@@ -210,8 +210,9 @@ segmentação superior comparada a modelos puramente convolucionais como o FCN \
 O objetivo primordial desta pesquisa é desenvolver e validar um sistema de segmentação 
 semântica robusto voltado especificamente para a identificação de caminhos trafegáveis 
 em ambientes \textit{off-road} \cite{10742323, Maturana2017}. Para alcançar essa meta, 
-o trabalho propõe-se a treinar o modelo DeepLabv3+ utilizando o \textit{dataset} Freiburg 
-Forest e integrar dados sintéticos para aumentar a diversidade estatística da rede \cite{Sgibnev2020, s19112577}. 
+o trabalho propõe-se a treinar os modelos DeepLabv3+ e FCN, ambos com \textit{backbone} ResNet-152, sobre a combinação 
+dos \textit{datasets} reais \textit{Freiburg Forest} e \textit{CaSSeD} com o \textit{dataset} sintético \textit{Synthetic Offroad}, 
+ampliando a diversidade estatística dos dados de treinamento \cite{Sgibnev2020, s19112577}. 
 Adicionalmente, buscaremos comparar quantitativamente o desempenho do DeepLab com o modelo FCN e linkando esses 
 objetivos à aplicação prática, visamos garantir que a saída da segmentação possa ser 
 integrada a um loop de controle em malha fechada, permitindo a navegação autônoma realística \cite{10.1145/3729420, BEYCIMEN2026113680}.
@@ -220,7 +221,7 @@ Podemos analisar na Figura 1, o fluxo principal do treinamento utilizando o Deep
 A abordagem metodológica fundamenta-se na estratégia \textit{sim-to-real}, combinando 
 dados de simulação de alta fidelidade com imagens capturadas em cenários 
 florestais reais \cite{s26061944, Sgibnev2020, KABIR2025102644}. O fluxo de trabalho 
-inicia-se com o pré-processamento das 200 imagens do \textit{dataset} \textit{Freiburg Forest}, 
+inicia-se com o pré-processamento das imagens dos três \textit{datasets}, cujas anotações são convertidas em máscaras binárias de trilha e fundo, 
 seguido pela configuração da ResNet como \textit{backbone} para extração de 
 características profundas \cite{s19112577, Sgibnev2020, LATEEF2019321}. A validação 
 será executada através de testes rigorosos no simulador CARLA, onde conseguiremos 
