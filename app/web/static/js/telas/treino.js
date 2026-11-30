@@ -8,7 +8,26 @@ import {
   conjuntoTexto, exigir,
 } from '../ui.js';
 import { graficoDeLinhas } from '../graficos.js';
-import { tabelaMatriz } from './desempenho.js';
+
+function tabelaMatriz(matriz, nome) {
+  const trilha = matriz.tp + matriz.fn;
+  const fora = matriz.tn + matriz.fp;
+  const fracao = (valor, total) => (total ? valor / total : null);
+  return h('div', {},
+    h('table', { class: 'matriz' },
+      h('caption', { class: 'oculto-visual' }, `Matriz de confusão da ${nome} no conjunto de teste`),
+      h('thead', {}, h('tr', {}, h('th', {}, 'Classe anotada'), h('th', {}, 'Marcada como Trilha'), h('th', {}, 'Marcada como Fora da trilha'))),
+      h('tbody', {},
+        h('tr', {}, h('th', {}, 'Trilha'),
+          h('td', {}, h('strong', {}, formato.porcento(fracao(matriz.tp, trilha))), h('br'), h('span', { class: 'pequeno suave' }, `${formato.inteiro(matriz.tp)} pontos (acerto)`)),
+          h('td', {}, h('strong', {}, formato.porcento(fracao(matriz.fn, trilha))), h('br'), h('span', { class: 'pequeno suave' }, `${formato.inteiro(matriz.fn)} pontos (erro)`))),
+        h('tr', {}, h('th', {}, 'Fora da trilha'),
+          h('td', {}, h('strong', {}, formato.porcento(fracao(matriz.fp, fora))), h('br'), h('span', { class: 'pequeno suave' }, `${formato.inteiro(matriz.fp)} pontos (erro)`)),
+          h('td', {}, h('strong', {}, formato.porcento(fracao(matriz.tn, fora))), h('br'), h('span', { class: 'pequeno suave' }, `${formato.inteiro(matriz.tn)} pontos (acerto)`))))),
+    h('p', { class: 'pequeno' }, `Do que era Trilha, ${formato.porcento(fracao(matriz.fn, trilha))} foi marcado como Fora da trilha; `
+      + `do que era Fora da trilha, ${formato.porcento(fracao(matriz.fp, fora))} foi marcado como Trilha.`));
+}
+
 const tarefaAvaliacao = (estadoGeral, cid) => (estadoGeral?.tarefas || []).find((t) => t.tipo === 'avaliacao' && t.alvo?.configuracao === cid);
 
 

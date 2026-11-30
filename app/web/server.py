@@ -179,6 +179,10 @@ def create_app():
         return Response(png, media_type='image/png',
                         headers={'Content-Disposition': f'attachment; filename="{name}"', 'Cache-Control': 'no-cache'})
 
+    @app.get('/api/sessoes/{session_id}/tempos/{configuration_id}/{video}')
+    def video_times(session_id: str, configuration_id: str, video: str):
+        return sistema.video_inference_times(session_id, configuration_id, video)
+
     @app.get('/api/sessoes/{session_id}/videos/{configuration_id}/{video}')
     def video_file(session_id: str, configuration_id: str, video: str):
         path = sistema.session_file(session_id, 'video', video, configuration_id)
@@ -190,10 +194,10 @@ def create_app():
     def cycles():
         return sistema.cycles()
 
-    @app.post('/api/desempenho')
-    async def performance(request: Request):
+    @app.post('/api/desempenho/inferencia')
+    async def inference_chart(request: Request):
         body = await request.json()
-        return sistema.performance(body.get('configuracoes'), body.get('ciclo') or None, bool(body.get('comparar_mesmo_assim')))
+        return sistema.inference_chart(body.get('configuracoes'))
 
     # Datasets
 

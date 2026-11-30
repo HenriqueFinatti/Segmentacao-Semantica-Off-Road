@@ -37,6 +37,36 @@ export function seletorDeConfiguracoes(configuracoes, { nome, multiplo = true, s
   };
 }
 
+// Tempo de inferência (tela Desempenho e gráfico de cada vídeo da sessão)
+const umaCasa = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+export const msTexto = (valor) => (valor === null || valor === undefined ? '—' : `${umaCasa.format(valor)} ms`);
+export const fpsTexto = (valor) => (valor === null || valor === undefined ? '—' : umaCasa.format(valor));
+export const dispositivoTexto = (valor) => valor || 'não registrado';
+
+/**
+ * Tabela do resumo do tempo de inferência, uma coluna por item.
+ * colunas: [{ nome, tempo: { media_ms, mediana_ms, desvio_ms, minimo_ms, maximo_ms, p95_ms, fps, imagens, dispositivo } }]
+ */
+export function tabelaTempos(colunas, { titulo, rotuloContagem = 'Imagens medidas' } = {}) {
+  const linhas = [
+    ['Média', (t) => msTexto(t.media_ms)],
+    ['Mediana', (t) => msTexto(t.mediana_ms)],
+    ['Desvio padrão', (t) => msTexto(t.desvio_ms)],
+    ['Mínimo', (t) => msTexto(t.minimo_ms)],
+    ['Máximo', (t) => msTexto(t.maximo_ms)],
+    ['P95', (t) => msTexto(t.p95_ms)],
+    ['FPS (1000 / média)', (t) => fpsTexto(t.fps)],
+    [rotuloContagem, (t) => formato.inteiro(t.imagens)],
+    ['Dispositivo', (t) => dispositivoTexto(t.dispositivo)],
+  ];
+  return h('div', { class: 'tabela-rolagem' }, h('table', {},
+    titulo ? h('caption', { class: 'oculto-visual' }, titulo) : null,
+    h('thead', {}, h('tr', {}, h('th', {}, 'Métrica'), colunas.map((c) => h('th', { class: 'numero', scope: 'col' }, c.nome)))),
+    h('tbody', {}, linhas.map(([rotulo, valor]) => h('tr', {},
+      h('th', { scope: 'row' }, rotulo),
+      colunas.map((c) => h('td', { class: 'numero' }, valor(c.tempo))))))));
+}
+
 export function rotuloImagem(imagem) {
   if (imagem.origem === 'quadro') return `Quadro ${imagem.quadro} do vídeo ${imagem.video}`;
   return imagem.nome_original || imagem.nome;

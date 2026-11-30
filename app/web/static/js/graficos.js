@@ -1,5 +1,5 @@
 // Gráficos em SVG, sem bibliotecas externas (funciona sem internet). Todo gráfico vem acompanhado de tabela.
-import { h, formato } from './ui.js';
+import { h, formato, icone, anunciar, dialogo } from './ui.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -20,8 +20,9 @@ const decimal = (v, casas = 2) => (Math.abs(v) >= 10 ? v.toFixed(0) : v.toFixed(
 /**
  * Linhas por época. series: [{ nome, valores: [número|null], tracejada, cor }]
  * Treino em linha contínua e validação em linha tracejada: a diferença não depende só da cor.
+ * Com muitos pontos (ex.: uma linha por imagem), pontos: false desenha só a linha.
  */
-export function graficoDeLinhas({ titulo, series, epocas, rotuloY }) {
+export function graficoDeLinhas({ titulo, series, epocas, rotuloX = 'Época', descricao = 'Os valores estão na tabela das épocas.', pontos: comPontos = true }) {
   const largura = 520;
   const altura = 230;
   const margem = { esquerda: 46, direita: 12, topo: 14, baixo: 34 };
@@ -40,7 +41,7 @@ export function graficoDeLinhas({ titulo, series, epocas, rotuloY }) {
     : (i * (largura - margem.esquerda - margem.direita)) / (epocas.length - 1));
   const y = (v) => margem.topo + ((maximo - v) * (altura - margem.topo - margem.baixo)) / (maximo - minimo);
 
-  const svg = s('svg', { viewBox: `0 0 ${largura} ${altura}`, class: 'grafico', role: 'img', 'aria-label': `${titulo}. Os valores estão na tabela das épocas.` });
+  const svg = s('svg', { viewBox: `0 0 ${largura} ${altura}`, class: 'grafico', role: 'img', 'aria-label': `${titulo}. ${descricao}` });
 
   for (let i = 0; i <= 4; i++) {
     const valor = minimo + ((maximo - minimo) * i) / 4;
@@ -59,7 +60,7 @@ export function graficoDeLinhas({ titulo, series, epocas, rotuloY }) {
   svg.append(
     s('line', { class: 'eixo', x1: margem.esquerda, x2: margem.esquerda, y1: margem.topo, y2: altura - margem.baixo }),
     s('line', { class: 'eixo', x1: margem.esquerda, x2: largura - margem.direita, y1: altura - margem.baixo, y2: altura - margem.baixo }),
-    s('text', { x: (largura + margem.esquerda) / 2, y: altura - 4, 'text-anchor': 'middle', 'font-size': 12 }, 'Época'),
+    s('text', { x: (largura + margem.esquerda) / 2, y: altura - 4, 'text-anchor': 'middle', 'font-size': 12 }, rotuloX),
   );
 
   for (const serie of series) {
@@ -70,9 +71,10 @@ export function graficoDeLinhas({ titulo, series, epocas, rotuloY }) {
       return `${texto}${anterior ? 'L' : 'M'}${ponto[0].toFixed(1)},${ponto[1].toFixed(1)} `;
     }, '');
     svg.append(s('path', {
-      d: caminho, fill: 'none', stroke: serie.cor, 'stroke-width': 2.5,
+      d: caminho, fill: 'none', stroke: serie.cor, 'stroke-width': comPontos ? 2.5 : 1.5,
       'stroke-dasharray': serie.tracejada ? '7 5' : null,
     }));
+    if (!comPontos) continue;
     pontos.forEach((ponto) => {
       if (!ponto) return;
       svg.append(serie.tracejada
@@ -88,39 +90,195 @@ export function graficoDeLinhas({ titulo, series, epocas, rotuloY }) {
       return h('span', {}, amostra, serie.nome);
     }));
 
-  return h('figure', { style: 'margin:0' }, h('figcaption', { class: 'rotulo' }, titulo), svg, legenda);
+  const figura = h('figure', { style: 'margin:0' }, h('figcaption', { class: 'rotulo' }, titulo), svg, legenda);
+  figura.exportacao = { legenda: series.map(({ nome, cor, tracejada }) => ({ nome, cor, tracejada })) };
+  return figura;
 }
 
 /**
- * Barras agrupadas por métrica, com o valor escrito em cada barra.
- * grupos: [{ rotulo, valores: [{ nome, valor }] }]
+ * Tempo médio de inferência de cada configuração: a barra é a média e o traço vai de média − desvio
+ * a média + desvio padrão. O valor (ms e FPS) fica escrito ao lado de cada barra.
+ * itens: [{ nome, media, desvio, fps }]
  */
-export function graficoDeBarras({ titulo, grupos, nomes, cores }) {
+export function graficoTempoInferencia({ titulo, itens, cores }) {
   const largura = 640;
-  const alturaBarra = 18;
-  const espaco = 6;
+  const alturaBarra = 22;
+  const espaco = 12;
   const margemEsquerda = 190;
-  const alturaGrupo = nomes.length * (alturaBarra + espaco) + 18;
-  const altura = grupos.length * alturaGrupo + 10;
-  const svg = s('svg', { viewBox: `0 0 ${largura} ${altura}`, class: 'grafico', role: 'img', 'aria-label': `${titulo}. Os mesmos valores estão na tabela acima.` });
-  const escala = (v) => (v * (largura - margemEsquerda - 70));
+  const margemDireita = 150;
+  const topo = 8;
+  const alturaEixo = 34;
+  const altura = topo + itens.length * (alturaBarra + espaco) + alturaEixo;
+  const util = largura - margemEsquerda - margemDireita;
+  const maximo = Math.max(...itens.map((item) => item.media + (item.desvio || 0)), 1) * 1.05;
+  const x = (v) => margemEsquerda + (Math.max(0, v) * util) / maximo;
+  const base = topo + itens.length * (alturaBarra + espaco);
 
-  grupos.forEach((grupo, g) => {
-    const topo = g * alturaGrupo + 4;
-    svg.append(s('text', { x: 0, y: topo + 12, 'font-size': 12.5, 'font-weight': 600 }, grupo.rotulo));
-    grupo.valores.forEach((item, i) => {
-      const y = topo + 18 + i * (alturaBarra + espaco);
-      const valor = item.valor ?? 0;
+  const svg = s('svg', { viewBox: `0 0 ${largura} ${altura}`, class: 'grafico', role: 'img',
+    'aria-label': `${titulo}. Os mesmos valores estão na tabela abaixo.` });
+
+  for (let i = 0; i <= 4; i++) {
+    const valor = (maximo * i) / 4;
+    svg.append(
+      s('line', { class: 'grade', x1: x(valor), x2: x(valor), y1: topo, y2: base }),
+      s('text', { x: x(valor), y: base + 15, 'text-anchor': 'middle', 'font-size': 11 }, decimal(valor, 1)),
+    );
+  }
+  svg.append(
+    s('line', { class: 'eixo', x1: margemEsquerda, x2: margemEsquerda, y1: topo, y2: base }),
+    s('line', { class: 'eixo', x1: margemEsquerda, x2: margemEsquerda + util, y1: base, y2: base }),
+    s('text', { x: margemEsquerda + util / 2, y: altura - 3, 'text-anchor': 'middle', 'font-size': 12 }, 'Tempo médio de inferência por imagem (ms)'),
+  );
+
+  itens.forEach((item, i) => {
+    const y = topo + espaco / 2 + i * (alturaBarra + espaco);
+    const meio = y + alturaBarra / 2;
+    const desvio = item.desvio || 0;
+    svg.append(
+      s('text', { x: margemEsquerda - 8, y: meio + 4, 'text-anchor': 'end', 'font-size': 11.5 },
+        item.nome.length > 28 ? `${item.nome.slice(0, 27)}…` : item.nome),
+      s('rect', { x: margemEsquerda, y, width: Math.max(1, x(item.media) - margemEsquerda), height: alturaBarra, fill: cores[i % cores.length] }),
+    );
+    if (desvio > 0) {
+      const de = x(item.media - desvio);
+      const ate = x(item.media + desvio);
       svg.append(
-        s('text', { x: margemEsquerda - 6, y: y + 13, 'text-anchor': 'end', 'font-size': 11.5 }, item.nome.length > 28 ? `${item.nome.slice(0, 27)}…` : item.nome),
-        s('rect', { x: margemEsquerda, y, width: Math.max(1, escala(Math.max(0, Math.min(1, valor)))), height: alturaBarra, fill: cores[i % cores.length] }),
-        s('text', { x: margemEsquerda + escala(Math.max(0, Math.min(1, valor))) + 6, y: y + 13, 'font-size': 11.5 },
-          item.valor === null || item.valor === undefined ? '—' : formato.metrica(item.valor)),
+        s('line', { x1: de, x2: ate, y1: meio, y2: meio, stroke: '#111827', 'stroke-width': 1.5 }),
+        s('line', { x1: de, x2: de, y1: meio - 6, y2: meio + 6, stroke: '#111827', 'stroke-width': 1.5 }),
+        s('line', { x1: ate, x2: ate, y1: meio - 6, y2: meio + 6, stroke: '#111827', 'stroke-width': 1.5 }),
       );
-    });
+    }
+    svg.append(s('text', { x: x(item.media + desvio) + 8, y: meio + 4, 'font-size': 11.5, 'font-weight': 600 },
+      `${decimal(item.media, 1)} ms · ${decimal(item.fps, 1)} FPS`));
   });
 
-  return h('figure', { style: 'margin:0' }, h('figcaption', { class: 'rotulo' }, titulo), svg);
+  const nota = 'A barra é a média; o traço preto vai de média − desvio padrão a média + desvio padrão.';
+  const figura = h('figure', { style: 'margin:0' }, h('figcaption', { class: 'rotulo' }, titulo), svg,
+    h('p', { class: 'pequeno suave' }, nota));
+  figura.exportacao = { nota };
+  return figura;
+}
+
+// Propriedades que vêm do CSS e precisam ir junto no arquivo (a imagem baixada não enxerga o estilo.css)
+const PROPRIEDADES_EXPORTADAS = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'font-family', 'font-size', 'font-weight'];
+
+/**
+ * Baixa um gráfico (a figura devolvida por graficoDeLinhas ou graficoTempoInferencia) como PNG, com o
+ * título, a legenda e a nota da tela, em fundo branco. escala: pixels por unidade do viewBox.
+ */
+export function baixarGraficoPng(figura, nomeArquivo, escala = 3) {
+  const original = figura.querySelector('svg.grafico');
+  const [, , largura, alturaGrafico] = original.getAttribute('viewBox').split(/\s+/).map(Number);
+  const { legenda = [], nota = null } = figura.exportacao || {};
+  const titulo = figura.querySelector('figcaption')?.textContent || '';
+  const fonte = getComputedStyle(original.querySelector('text') || original).fontFamily;
+  const corTexto = getComputedStyle(original.querySelector('text') || original).fill || '#1b1f27';
+
+  const copia = original.cloneNode(true);
+  const elementosOriginais = [original, ...original.querySelectorAll('*')];
+  const elementosCopia = [copia, ...copia.querySelectorAll('*')];
+  elementosOriginais.forEach((elemento, i) => {
+    const estilo = getComputedStyle(elemento);
+    for (const propriedade of PROPRIEDADES_EXPORTADAS) {
+      const valor = estilo.getPropertyValue(propriedade);
+      if (valor) elementosCopia[i].style.setProperty(propriedade, valor);
+    }
+  });
+
+  // Mede os nomes da legenda para quebrar a linha quando não couberem
+  const medidor = document.createElement('canvas').getContext('2d');
+  medidor.font = `12px ${fonte}`;
+  const margem = 10;
+  const alturaTitulo = 30;
+  const linhasLegenda = [];
+  let atual = [];
+  let ocupado = margem;
+  for (const item of legenda) {
+    const larguraItem = 30 + 6 + medidor.measureText(item.nome).width + 18;
+    if (atual.length && ocupado + larguraItem > largura - margem) {
+      linhasLegenda.push(atual);
+      atual = [];
+      ocupado = margem;
+    }
+    atual.push({ ...item, x: ocupado });
+    ocupado += larguraItem;
+  }
+  if (atual.length) linhasLegenda.push(atual);
+  const alturaLegenda = linhasLegenda.length * 20 + (linhasLegenda.length ? 6 : 0);
+  const alturaNota = nota ? 22 : 0;
+  const altura = alturaTitulo + alturaGrafico + alturaLegenda + alturaNota + margem;
+
+  const texto = (atributos, conteudo) => s('text', { 'font-family': fonte, fill: corTexto, ...atributos }, conteudo);
+  const exportado = s('svg', { xmlns: NS, width: largura, height: altura, viewBox: `0 0 ${largura} ${altura}` },
+    s('rect', { x: 0, y: 0, width: largura, height: altura, fill: '#ffffff' }),
+    texto({ x: margem, y: 20, 'font-size': 14, 'font-weight': 700 }, titulo));
+
+  copia.setAttribute('x', 0);
+  copia.setAttribute('y', alturaTitulo);
+  copia.setAttribute('width', largura);
+  copia.setAttribute('height', alturaGrafico);
+  exportado.append(copia);
+
+  linhasLegenda.forEach((linha, i) => {
+    const y = alturaTitulo + alturaGrafico + 14 + i * 20;
+    for (const item of linha) {
+      exportado.append(
+        s('line', { x1: item.x, x2: item.x + 30, y1: y - 4, y2: y - 4, stroke: item.cor, 'stroke-width': 3,
+          'stroke-dasharray': item.tracejada ? '6 4' : null }),
+        texto({ x: item.x + 36, y, 'font-size': 12 }, item.nome),
+      );
+    }
+  });
+  if (nota) {
+    exportado.append(texto({ x: margem, y: altura - margem - 4, 'font-size': 11, fill: '#5b6472' }, nota));
+  }
+
+  const xml = new XMLSerializer().serializeToString(exportado);
+  const urlSvg = URL.createObjectURL(new Blob([xml], { type: 'image/svg+xml;charset=utf-8' }));
+
+  return new Promise((resolver, rejeitar) => {
+    const imagem = new Image();
+    imagem.onerror = () => { URL.revokeObjectURL(urlSvg); rejeitar(new Error('Não foi possível desenhar o gráfico para baixar.')); };
+    imagem.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(largura * escala);
+      canvas.height = Math.round(altura * escala);
+      const contexto = canvas.getContext('2d');
+      contexto.scale(escala, escala);
+      contexto.drawImage(imagem, 0, 0, largura, altura);
+      URL.revokeObjectURL(urlSvg);
+
+      canvas.toBlob((png) => {
+        if (!png) { rejeitar(new Error('Não foi possível gerar o arquivo PNG.')); return; }
+        const urlPng = URL.createObjectURL(png);
+        const link = h('a', { href: urlPng, download: nomeArquivo, style: 'display:none' });
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(urlPng), 1000);
+        resolver();
+      }, 'image/png');
+    };
+    imagem.src = urlSvg;
+  });
+}
+
+// Gráfico com o botão "Baixar gráfico (PNG)" logo abaixo
+export function comBotaoBaixar(figura, nomeArquivo) {
+  const botao = h('button', { type: 'button', class: 'botao botao-secundario botao-pequeno' }, icone('baixar'), ' Baixar gráfico (PNG)');
+  botao.addEventListener('click', async () => {
+    botao.disabled = true;
+    try {
+      await baixarGraficoPng(figura, nomeArquivo);
+      anunciar(`Gráfico baixado: ${nomeArquivo}`);
+    } catch (erro) {
+      await dialogo({ tipo: 'falha', titulo: 'Não foi possível baixar o gráfico', corpo: h('p', {}, erro.message),
+        acoes: [{ rotulo: 'Entendi', valor: 'ok', primaria: true }] });
+    } finally {
+      botao.disabled = false;
+    }
+  });
+  return h('div', {}, figura, h('div', { class: 'linha', style: 'margin-top:.4rem' }, botao));
 }
 
 export const CORES_SERIES = ['#1d4ed8', '#b45309', '#047857', '#7c3aed', '#be123c'];

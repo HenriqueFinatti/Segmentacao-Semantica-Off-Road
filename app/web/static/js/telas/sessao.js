@@ -1,10 +1,12 @@
 // O04 Avaliar a segmentação de uma imagem (M01):
 // O04.1 Ver o resultado sobre a imagem · baixar a imagem (no modo escolhido) ou o vídeo segmentado.
-import { api, enc } from '../api.js';
+import { api, enc, ErroApi } from '../api.js';
 import { h, limpar, cabecalho, mensagem, legenda, icone, estado, formato } from '../ui.js';
 import { Regiao, Visualizador } from '../visualizador.js';
+import { graficoDeLinhas, comBotaoBaixar, CORES_SERIES } from '../graficos.js';
 import {
   configuracoesExecutadas, imagensComResultado, rotuloImagem, temMascara, urlImagem, urlMascara, urlSobreposicao,
+  msTexto, fpsTexto, tabelaTempos,
 } from './comum.js';
 
 function lerPreferencia(chave, padrao) {
@@ -82,6 +84,45 @@ export async function renderLista(main) {
   };
 }
 
+const nomeDeArquivo = (texto) => texto.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '');
+
+// Gráfico do tempo de inferência por quadro de um vídeo, com a linha do tempo médio
+function cartaoTempoVideo(dados) {
+  const titulo = h('h2', {}, 'Tempo de inferência por quadro');
+  const resumo = dados.resumo;
+  if (!resumo) {
+    return h('div', { class: 'cartao' }, titulo, mensagem('neutra',
+      h('p', {}, `Os tempos de inferência do vídeo ${dados.video} não foram guardados nesta execução da ${dados.configuracao_nome}. `
+        + 'Eles passam a ser guardados nas execuções feitas a partir de agora.')));
+  }
+
+  const quadros = Array.from({ length: dados.quadros }, (_, i) => i + 1);
+  const grafico = graficoDeLinhas({
+    titulo: `Tempo de inferência por quadro (ms) · ${dados.video} · ${dados.configuracao_nome}`,
+    rotuloX: 'Quadro do vídeo',
+    descricao: 'O resumo dos valores está na tabela abaixo.',
+    pontos: false,
+    epocas: quadros,
+    series: [
+      { nome: 'Tempo de inferência do quadro', valores: dados.tempos_ms, cor: CORES_SERIES[0] },
+      { nome: `Tempo médio: ${msTexto(resumo.media_ms)} (${fpsTexto(resumo.fps)} FPS)`, valores: quadros.map(() => resumo.media_ms),
+        tracejada: true, cor: '#b91c1c' },
+    ],
+  });
+  const arquivo = `tempo_inferencia_${nomeDeArquivo(dados.video.replace(/\.[^.]+$/, ''))}_${nomeDeArquivo(dados.configuracao_nome || '')}.png`;
+
+  return h('div', { class: 'cartao' }, titulo,
+    h('p', { class: 'pequeno suave' }, 'Tempo só do modelo (forward + argmax), um quadro por vez (batch 1).'
+      + (dados.fps_video ? ` O vídeo original tem ${fpsTexto(dados.fps_video)} FPS.` : '')),
+    resumo.imagens < dados.quadros
+      ? mensagem('alerta', h('p', {}, `Só ${resumo.imagens} de ${dados.quadros} quadros têm o tempo medido; os demais falharam ou foram segmentados antes de os tempos serem guardados.`))
+      : null,
+    comBotaoBaixar(grafico, arquivo),
+    h('div', { style: 'margin-top:1rem' },
+      tabelaTempos([{ nome: dados.configuracao_nome, tempo: resumo }],
+        { titulo: `Tempo de inferência por quadro do vídeo ${dados.video}`, rotuloContagem: 'Quadros medidos' })));
+}
+
 export async function render(main, { id }, consulta) {
   let sessao = await api.get(`/api/sessoes/${enc(id)}`);
   const executadas = configuracoesExecutadas(sessao);
@@ -105,6 +146,8 @@ export async function render(main, { id }, consulta) {
   };
   let visualizadores = [];
   const regiao = new Regiao();
+  // Cartão do tempo por quadro, por configuração e vídeo: buscado uma vez e reaproveitado ao trocar de quadro
+  const temposVideo = new Map();
 
   const lista = h('ul', { class: 'lista-imagens', 'aria-label': 'Imagens da sessão' });
   const resumo = h('p', { class: 'pequeno suave' });
@@ -200,8 +243,25 @@ export async function render(main, { id }, consulta) {
         h('button', { type: 'button', class: 'botao botao-secundario botao-pequeno', disabled: posicao === quadros.length - 1, onclick: () => escolherImagem(quadros[posicao + 1].nome) }, 'Próximo quadro →')),
       h('p', { class: 'pequeno', style: 'margin:.5rem 0 0' }, video
         ? h('a', { href: `/api/sessoes/${enc(id)}/videos/${enc(estado.configuracao)}/${enc(imagem.video)}`, download: '' },
-          `Baixar o vídeo com a sobreposição da ${sessao.configuracoes[estado.configuracao]?.nome} (MP4)`)
-        : h('span', { class: 'suave' }, 'O vídeo com a sobreposição fica disponível quando todos os quadros forem segmentados.')));
+          `Baixar o vídeo segmentado da ${sessao.configuracoes[estado.configuracao]?.nome} (MP4 com original, sobreposição e máscara)`)
+        : h('span', { class: 'suave' }, 'O vídeo segmentado fica disponível quando todos os quadros forem segmentados.')));
+  }
+
+  function tempoDoVideo(imagem) {
+    if (imagem.origem !== 'quadro') return null;
+    const chave = `${estado.configuracao}|${imagem.video}`;
+    const local = h('div', {});
+    if (!temposVideo.has(chave)) {
+      temposVideo.set(chave, api.get(`/api/sessoes/${enc(id)}/tempos/${enc(estado.configuracao)}/${enc(imagem.video)}`)
+        .then(cartaoTempoVideo)
+        .catch((erro) => {
+          temposVideo.delete(chave);
+          if (!(erro instanceof ErroApi)) throw erro;
+          return h('div', { class: 'cartao' }, mensagem('falha', h('p', {}, `Não foi possível carregar o tempo de inferência: ${erro.message}`)));
+        }));
+    }
+    temposVideo.get(chave).then((cartao) => limpar(local, cartao));
+    return local;
   }
 
   function desenharArea() {
@@ -256,7 +316,8 @@ export async function render(main, { id }, consulta) {
           h('label', { for: 'transparencia', class: 'rotulo' }, 'Transparência'), barraTransparencia, saidaTransparencia) : null),
       legenda(estado.modo === 'sobreposicao' ? 'sobreposicao' : 'mascara'),
       navegacaoDeQuadros(imagem),
-      container);
+      container,
+      tempoDoVideo(imagem));
 
     criarVisualizadores(container);
   }

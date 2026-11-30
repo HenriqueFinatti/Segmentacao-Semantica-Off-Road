@@ -233,33 +233,72 @@ def build_overlay_image(image_path, mask_path):
     return png.tobytes()
 
 
-def build_overlay_video(frames_dir, masks_dir, frame_names, output_path, fps, label=None):
-    """Monta um MP4 com a trilha prevista pintada sobre cada quadro (para baixar). Quadros sem máscara ficam sem pintura."""
+def even(value):
+    # Codificadores de vídeo exigem largura e altura pares
+    return max(2, int(round(value / 2)) * 2)
+
+
+def draw_text(image, text, position, scale):
+    # Fontes do OpenCV não suportam acentos
+    thickness = max(1, round(2 * scale))
+    cv2.putText(image, text, position, cv2.FONT_HERSHEY_SIMPLEX, scale, (0, 0, 0), thickness + 3, cv2.LINE_AA)
+    cv2.putText(image, text, position, cv2.FONT_HERSHEY_SIMPLEX, scale, (255, 255, 255), thickness, cv2.LINE_AA)
+
+
+def build_three_view_frame(frame, mask, label=None):
+    """Quadro no formato do vídeo de comparação do CARLA: a imagem original grande à esquerda e, à direita,
+    a sobreposição (em cima) e a máscara do modelo (embaixo), cada uma com metade da altura. Os painéis não
+    têm rótulo; só o nome da configuração (label) fica no canto da original.
+    Sem máscara (quadro que falhou), a sobreposição fica sem pintura e o painel da máscara fica preto."""
+    height, width = frame.shape[:2]
+    panel_size = (even(width / 2), even(height / 2))
+    # A original ocupa a altura dos dois painéis empilhados, mantendo a proporção
+    left_size = (even(width * 2 * panel_size[1] / height), 2 * panel_size[1])
+
+    if mask is not None and mask.shape != (height, width):
+        mask = cv2.resize(mask, (width, height), interpolation=cv2.INTER_NEAREST)
+
+    overlay = paint_trail(frame.copy(), mask) if mask is not None else frame.copy()
+    mask_image = cv2.cvtColor(mask, cv2.COLOR_GRAY2BGR) if mask is not None else np.zeros_like(frame)
+
+    original = cv2.resize(frame, left_size, interpolation=cv2.INTER_AREA) if left_size != (width, height) else frame.copy()
+    overlay = cv2.resize(overlay, panel_size, interpolation=cv2.INTER_AREA)
+    mask_image = cv2.resize(mask_image, panel_size, interpolation=cv2.INTER_AREA)
+
+    if label:
+        scale = max(0.5, original.shape[0] / 1040)
+        draw_text(original, label, (int(10 * scale), int(30 * scale)), scale)
+
+    return np.hstack([original, np.vstack([overlay, mask_image])])
+
+
+def build_segmented_video(frames_dir, masks_dir, frame_names, output_path, fps, label=None, on_frame=None):
+    """Monta o MP4 para baixar com as três visualizações de cada quadro (original, sobreposição e máscara),
+    no mesmo formato do vídeo de comparação do CARLA."""
     if not frame_names:
         raise ValueError("Nenhum quadro para montar o vídeo.")
 
-    first = cv2.imread(os.path.join(frames_dir, frame_names[0]))
-    if first is None:
-        raise RuntimeError(f"Não foi possível ler o quadro {frame_names[0]}")
-
-    height, width = first.shape[:2]
-    writer = cv2.VideoWriter(output_path, cv2.VideoWriter_fourcc(*"mp4v"), fps, (width, height))
-    if not writer.isOpened():
-        raise RuntimeError(f"Não foi possível criar o vídeo: {paths.relative(output_path)}")
-
+    writer = None
     try:
-        for name in frame_names:
+        for index, name in enumerate(frame_names):
             frame = cv2.imread(os.path.join(frames_dir, name))
-            mask = cv2.imread(os.path.join(masks_dir, os.path.splitext(name)[0] + '.png'), cv2.IMREAD_GRAYSCALE)
+            if frame is None:
+                raise RuntimeError(f"Não foi possível ler o quadro {name}")
+            mask_path = os.path.join(masks_dir, os.path.splitext(name)[0] + '.png')
+            mask = cv2.imread(mask_path, cv2.IMREAD_GRAYSCALE) if os.path.exists(mask_path) else None
 
-            if mask is not None:
-                paint_trail(frame, mask)
+            combined = build_three_view_frame(frame, mask, label)
 
-            if label:
-                # Fontes do OpenCV não suportam acentos
-                cv2.putText(frame, label, (10, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 4, cv2.LINE_AA)
-                cv2.putText(frame, label, (10, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 255), 1, cv2.LINE_AA)
+            if writer is None:
+                # O tamanho do vídeo vem do primeiro quadro montado
+                writer = cv2.VideoWriter(output_path, cv2.VideoWriter_fourcc(*"mp4v"), fps,
+                                         (combined.shape[1], combined.shape[0]))
+                if not writer.isOpened():
+                    raise RuntimeError(f"Não foi possível criar o vídeo: {paths.relative(output_path)}")
 
-            writer.write(frame)
+            writer.write(combined)
+            if on_frame:
+                on_frame(index + 1, len(frame_names))
     finally:
-        writer.release()
+        if writer is not None:
+            writer.release()

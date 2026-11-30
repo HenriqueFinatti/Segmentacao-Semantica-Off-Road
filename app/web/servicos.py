@@ -15,6 +15,7 @@ from configs.settings import Settings
 from modules.models.registry import MODELS
 from modules.dataset.dataset_service import DATASET_NAMES, DatasetService, test_set_fingerprint
 from modules.metrics.segmentation_metrics import compute_metrics
+from modules.metrics.inference_metrics import InferenceMetrics
 
 from app.web.erros import ErroDeUsuario, logger
 from app.web.registro import new_id, now
@@ -26,8 +27,9 @@ VIDEO_EXTENSIONS = {'.mp4'}
 ACCEPTED_FORMATS_TEXT = 'imagens em JPG ou PNG e vídeos em MP4'
 
 METRICS = ['miou', 'iou_trilha', 'iou_fundo', 'acuracia', 'tempo_inferencia_ms']
-# Métricas em que o maior valor é destacado; o tempo depende do computador e não entra no destaque
-HIGHLIGHTED_METRICS = ['miou', 'iou_trilha', 'iou_fundo', 'acuracia']
+
+# Tempo de cada imagem do conjunto de teste, salvo na pasta statistics de cada configuração
+INFERENCE_TIMES_FILE = 'tempos_inferencia_teste.csv'
 
 
 class Recusa(Exception):
@@ -65,6 +67,54 @@ def format_epochs(epochs):
 
 def mask_name(image_name):
     return os.path.splitext(image_name)[0] + '.png'
+
+
+def inference_summary(times_ms, device=None):
+    """Resumo do tempo de inferência (só o modelo, batch 1) no conjunto de teste, guardado com a configuração."""
+    if not times_ms:
+        return None
+    stats = InferenceMetrics().summarize(times_ms)
+    return {
+        'media_ms': float(stats['mean']),
+        'mediana_ms': float(stats['median']),
+        'desvio_ms': float(stats['std']),
+        'minimo_ms': float(stats['min']),
+        'maximo_ms': float(stats['max']),
+        'p95_ms': float(stats['p95']),
+        'fps': float(stats['fps']),
+        'imagens': len(times_ms),
+        'dispositivo': device,
+    }
+
+
+def session_times_path(session_id, configuration_id):
+    # Tempo de inferência de cada imagem/quadro da sessão com uma configuração (acumula entre as repetições)
+    return os.path.join(paths.session_dir(session_id), 'tempos_inferencia', f'{configuration_id}.csv')
+
+
+def read_session_times(csv_path):
+    if not os.path.isfile(csv_path):
+        return {}
+    with open(csv_path, encoding='utf-8') as f:
+        return {row['imagem']: float(row['tempo_inferencia_ms']) for row in csv.DictReader(f)}
+
+
+def save_session_times(csv_path, new_times):
+    times = {**read_session_times(csv_path), **new_times}
+    os.makedirs(os.path.dirname(csv_path), exist_ok=True)
+    with open(csv_path, 'w', newline='', encoding='utf-8') as f:
+        writer = csv.writer(f)
+        writer.writerow(['imagem', 'tempo_inferencia_ms'])
+        for name, value in times.items():
+            writer.writerow([name, f'{value:.4f}'])
+
+
+def read_inference_times(csv_path):
+    """Tempos por imagem (na ordem do conjunto de teste) do CSV gravado na avaliação."""
+    if not os.path.isfile(csv_path):
+        return []
+    with open(csv_path, encoding='utf-8') as f:
+        return [float(row['tempo_inferencia_ms']) for row in csv.DictReader(f)]
 
 
 class Sistema:
@@ -213,17 +263,12 @@ class Sistema:
         if not names:
             return None
 
-        times_file = os.path.join(paths.statistics_dir(model), 'tempos_inferencia_teste.csv')
-        inference = None
-        if os.path.isfile(times_file):
-            with open(times_file, encoding='utf-8') as f:
-                values = [float(row['tempo_inferencia_ms']) for row in csv.DictReader(f)]
-            inference = sum(values) / len(values) if values else None
-
-        return self.build_test_result(counts, names, inference, os.path.getmtime(per_image))
+        # O computador em que esses tempos foram medidos não ficou registrado
+        times = read_inference_times(os.path.join(paths.statistics_dir(model), INFERENCE_TIMES_FILE))
+        return self.build_test_result(counts, names, inference_summary(times), os.path.getmtime(per_image))
 
 
-    def build_test_result(self, counts, mask_names, inference_ms, timestamp=None):
+    def build_test_result(self, counts, mask_names, inference, timestamp=None):
         per_dataset = {}
         for name in mask_names:
             prefix = next((p for p in DATASET_NAMES if name.startswith(f"{p}_")), None)
@@ -242,8 +287,9 @@ class Sistema:
                 'iou_trilha': metrics['iou_trilha'],
                 'iou_fundo': metrics['iou_fundo'],
                 'acuracia': metrics['acuracia'],
-                'tempo_inferencia_ms': inference_ms,
+                'tempo_inferencia_ms': inference['media_ms'] if inference else None,
             },
+            'tempo_inferencia': inference,
             'matriz': counts,
             'avaliado_em': (datetime.fromtimestamp(timestamp) if timestamp else datetime.now()).isoformat(timespec='seconds'),
         }
@@ -670,9 +716,11 @@ class Sistema:
 
         totals = evaluation['groups']['Todos']
         counts = {key: totals[key] for key in ('tp', 'fp', 'fn', 'tn')}
+        # Tempo de inferência por imagem: o resumo fica no registro e cada tempo no CSV, para o gráfico da tela Desempenho
+        InferenceMetrics().save_csv(segmented, os.path.join(folder, 'statistics', INFERENCE_TIMES_FILE))
         times = list(segmented['inference_times'].values())
         mask_files = [image['imagem'] for image in evaluation['images']]
-        result = self.build_test_result(counts, mask_files, sum(times) / len(times) if times else None)
+        result = self.build_test_result(counts, mask_files, inference_summary(times, service.device_name))
         result['conjunto']['montado_em'] = test_set.get('montado_em')
 
         self.registro.update_configuration(configuration_id, lambda c: c.update({'teste': result}))
@@ -937,6 +985,13 @@ class Sistema:
         configuration = self.registro.configuration(configuration_id)
         execution = session['execucoes'][configuration_id]
 
+        # Falhou só ao montar os vídeos: as máscaras já existem, então só os vídeos são montados de novo
+        if execution.get('etapa') == 'videos' and execution.get('pendentes') == []:
+            self.registro.update_session(session_id, lambda s: s['execucoes'][configuration_id].update({'estado': 'processando'}))
+            self.build_videos(task, session_id, configuration_id)
+            self.finish_execution(session_id, configuration_id)
+            return
+
         excluded = set(execution.get('deixadas_de_fora', []))
         requested = execution.get('pendentes')
         if requested is None:
@@ -950,6 +1005,7 @@ class Sistema:
         def start(s):
             e = s['execucoes'][configuration_id]
             e['estado'] = 'processando'
+            e['etapa'] = 'segmentacao'
             e['pedidas'] = list(dict.fromkeys(e.get('pedidas', []) + requested))
             e['total_atual'] = len(requested)
         self.registro.update_session(session_id, start)
@@ -987,6 +1043,10 @@ class Sistema:
             raise ErroDeUsuario(first['causa'], first['sugestao'], first['tipo'])
 
         times = list(segmented['inference_times'].values())
+        # segment_files guarda o tempo pelo nome sem extensão; na sessão as imagens são conhecidas pelo nome completo
+        by_stem = {os.path.splitext(name)[0]: name for name in requested}
+        save_session_times(session_times_path(session_id, configuration_id),
+                           {by_stem[stem]: value for stem, value in segmented['inference_times'].items() if stem in by_stem})
 
         def finish(s):
             e = s['execucoes'][configuration_id]
@@ -994,18 +1054,27 @@ class Sistema:
             for name in succeeded:
                 e['falhas'].pop(name, None)
             e['falhas'].update(failures)
-            e.update({'estado': 'concluído', 'data': now(), 'pendentes': None, 'progresso': None,
-                      'tempo_medio_ms': sum(times) / len(times) if times else None})
+            # Continua "processando" até os vídeos segmentados estarem prontos para baixar
+            e.update({'pendentes': None, 'progresso': None, 'etapa': 'videos',
+                      'tempo_medio_ms': sum(times) / len(times) if times else None,
+                      'dispositivo': service.device_name})
         self.registro.update_session(session_id, finish)
 
+        self.build_videos(task, session_id, configuration_id)
+        self.finish_execution(session_id, configuration_id)
+
+
+    def finish_execution(self, session_id, configuration_id):
+        # Só agora a execução está concluída: máscaras e vídeos segmentados prontos para baixar
+        self.registro.update_session(session_id, lambda s: s['execucoes'][configuration_id].update({
+            'estado': 'concluído', 'data': now(), 'etapa': None,
+        }))
         with self.registro.transaction() as data:
             data['configuracao_em_uso'] = configuration_id
 
-        self.build_videos(task, session_id, configuration_id)
-
 
     def build_videos(self, task, session_id, configuration_id):
-        from processing.video import build_overlay_video
+        from processing.video import build_segmented_video
 
         session = self.registro.session(session_id)
         configuration = self.registro.configuration(configuration_id)
@@ -1018,12 +1087,22 @@ class Sistema:
             if not frames or not all(name in done for name in frames):
                 continue
 
-            task.set_progress(texto=f"Montando o vídeo com a sobreposição de {video['nome']}")
+            label = video.get('nome_original') or video['nome']
+            task.set_progress(0, len(frames), f"Montando o vídeo segmentado de {label}")
+
+            def on_frame(done, total, label=label):
+                if done % 10 == 0 or done == total:
+                    task.set_progress(done, total, f"Montando o vídeo segmentado de {label}: quadro {done} de {total}")
+
             output_dir = os.path.join(folder, 'videos_sobreposicao')
             os.makedirs(output_dir, exist_ok=True)
             output = os.path.join(output_dir, f"{configuration_id}_{video['nome']}")
-            build_overlay_video(os.path.join(folder, 'entradas'), os.path.join(folder, 'mascaras', configuration_id),
-                                frames, output, video['fps'], ascii_text(configuration['nome']))
+            # Monta num arquivo à parte e só depois troca: numa repetição, o vídeo anterior continua baixável
+            # inteiro até o novo ficar pronto (o .mp4 no fim mantém o contêiner certo para o OpenCV)
+            partial = os.path.join(output_dir, f"{configuration_id}_{os.path.splitext(video['nome'])[0]}.parcial.mp4")
+            build_segmented_video(os.path.join(folder, 'entradas'), os.path.join(folder, 'mascaras', configuration_id),
+                                  frames, partial, video['fps'], ascii_text(configuration['nome']), on_frame=on_frame)
+            os.replace(partial, output)
 
             self.registro.update_session(session_id, lambda s, name=video['nome']: s['execucoes'][configuration_id]
                                          .setdefault('videos', {}).update({name: os.path.basename(output)}))
@@ -1065,6 +1144,9 @@ class Sistema:
                 return self.get_session(session_id)
 
             execution.update({'estado': 'na fila', 'causa': None, 'sugestao': None})
+            if execution.get('etapa') == 'videos':
+                # As imagens já foram segmentadas; repetir só a montagem dos vídeos
+                execution['pendentes'] = []
 
         self.enqueue_execution(session_id, configuration_id)
         return self.get_session(session_id)
@@ -1123,6 +1205,40 @@ class Sistema:
         return None
 
 
+    def video_inference_times(self, session_id, configuration_id, video_name):
+        """Tempo de inferência de cada quadro de um vídeo da sessão e o resumo (média, FPS...), para o gráfico.
+        Quadros sem tempo (falharam ou foram executados antes de os tempos serem guardados) ficam como None."""
+        def build(data):
+            session = data['sessoes'].get(session_id)
+            if session is None or configuration_id not in session['execucoes']:
+                return None
+            video = next((v for v in session['videos'] if v['nome'] == video_name), None)
+            if video is None:
+                return None
+            frames = sorted((i for i in session['imagens'] if i.get('video') == video_name), key=lambda i: i['quadro'])
+            configuration = data['configuracoes'].get(configuration_id) or {}
+            execution = session['execucoes'][configuration_id]
+            return {'frames': [i['nome'] for i in frames], 'fps': video.get('fps'), 'nome': configuration.get('nome'),
+                    'dispositivo': execution.get('dispositivo')}
+
+        info = self.registro.read(build)
+        if info is None:
+            raise Recusa('CE', 'Vídeo não encontrado nesta sessão.')
+
+        times = read_session_times(session_times_path(session_id, configuration_id))
+        per_frame = [times.get(name) for name in info['frames']]
+        measured = [value for value in per_frame if value is not None]
+        return {
+            'video': video_name,
+            'configuracao': configuration_id,
+            'configuracao_nome': info['nome'],
+            'fps_video': info['fps'],
+            'quadros': len(per_frame),
+            'tempos_ms': per_frame,
+            'resumo': inference_summary(measured, info['dispositivo']),
+        }
+
+
     def download_name(self, configuration_id, image, suffix):
         """Nome do arquivo baixado: imagem, configuração e o tipo, para não confundir downloads de configurações diferentes."""
         configuration = self.registro.configuration(configuration_id) or {}
@@ -1160,89 +1276,54 @@ class Sistema:
         return self.registro.read(build)
 
 
-    def execution_dates(self, data, cycle):
-        dates = {}
-        for session in data['sessoes'].values():
-            if session.get('rascunho') or (cycle and session['ciclo'] != cycle):
-                continue
-            for cid, execution in session['execucoes'].items():
-                if execution.get('estado') == 'concluído' and execution.get('data'):
-                    dates[cid] = max(dates.get(cid, ''), execution['data'])
-        return dates
-
-
-    def performance(self, configuration_ids, cycle=None, compare_anyway=False):
+    def inference_chart(self, configuration_ids):
+        """Dados do gráfico de tempo de inferência: o resumo e o tempo de cada imagem do conjunto de teste,
+        medidos na avaliação feita ao fim do treino (ou na tela Datasets)."""
         configuration_ids = list(dict.fromkeys(configuration_ids or []))
         if not configuration_ids:
-            raise Recusa('PA', 'Escolha pelo menos uma configuração para comparar.', 'configuracoes')
+            raise Recusa('PA', 'Escolha pelo menos uma configuração.', 'configuracoes')
 
         def build(data):
             configurations = []
             for cid in configuration_ids:
                 configuration = data['configuracoes'].get(cid)
                 if configuration is None or not self.is_available(configuration):
-                    raise Recusa('PA', 'Só configurações com treino concluído podem ser comparadas.', 'configuracoes')
+                    raise Recusa('PA', 'Só configurações com treino concluído entram no gráfico.', 'configuracoes')
                 configurations.append(configuration)
+            return configurations
 
-            dates = self.execution_dates(data, cycle)
-            if cycle:
-                missing = [c['nome'] for c in configurations if c['id'] not in dates]
-                if missing:
-                    raise Recusa('CE', '', dados={'ruptura': 'execucao_faltante', 'configuracoes': missing, 'ciclo': cycle})
+        configurations = self.registro.read(build)
 
-            without_test = [c['nome'] for c in configurations if not c.get('teste')]
-            if without_test:
-                raise Recusa('CE', '', dados={'ruptura': 'sem_avaliacao_no_teste', 'configuracoes': without_test})
+        rows, missing = [], []
+        for c in configurations:
+            test = c.get('teste') or {}
+            times = read_inference_times(os.path.join(self.configuration_folder(c), 'statistics', INFERENCE_TIMES_FILE))
+            # Modelos de antes da interface têm só o CSV: o resumo é calculado a partir dele
+            summary = test.get('tempo_inferencia') or (inference_summary(times) if test else None)
+            if not summary or not times:
+                missing.append({'id': c['id'], 'nome': c['nome']})
+                continue
+            rows.append({
+                'id': c['id'],
+                'nome': c['nome'],
+                'modelo_nome': MODEL_NAMES[c['modelo']],
+                'conjunto': test.get('conjunto'),
+                'avaliado_em': test.get('avaliado_em'),
+                'tempo_inferencia': summary,
+                'tempos_ms': times,
+            })
 
-            sets = {c['teste']['conjunto']['id'] for c in configurations}
-            if len(sets) > 1 and not compare_anyway:
-                raise Recusa('AL', '', dados={
-                    'ruptura': 'conjuntos_diferentes',
-                    'conjuntos': [{'configuracao': c['nome'], 'conjunto': c['teste']['conjunto']} for c in configurations],
-                })
+        if missing:
+            raise Recusa('CE', '', dados={'ruptura': 'sem_tempo_inferencia', 'configuracoes': missing})
 
-            rows = []
-            for c in configurations:
-                rows.append({
-                    'id': c['id'],
-                    'nome': c['nome'],
-                    'descricao': self.description(c),
-                    'conjunto': c['teste']['conjunto'],
-                    'avaliado_em': c['teste'].get('avaliado_em'),
-                    'data_execucao': dates.get(c['id']),
-                    'metricas': c['teste']['metricas'],
-                    'matriz': c['teste']['matriz'],
-                })
-
-            highest = {}
-            for metric in HIGHLIGHTED_METRICS:
-                values = [(row['metricas'].get(metric), row['id']) for row in rows if row['metricas'].get(metric) is not None]
-                if len(rows) > 1 and values:
-                    best = max(value for value, _ in values)
-                    highest[metric] = [cid for value, cid in values if abs(value - best) < 1e-12]
-
-            reference = None
-            in_use = data['configuracoes'].get(data.get('configuracao_em_uso') or '')
-            if in_use and in_use.get('teste'):
-                reference = {
-                    'configuracao': in_use['id'],
-                    'nome': in_use['nome'],
-                    'metricas': in_use['teste']['metricas'],
-                    'conjunto': in_use['teste']['conjunto'],
-                    'origem': f"configuração em uso (a última executada): {in_use['nome']}, no conjunto de teste",
-                }
-
-            return {
-                'ciclo': cycle,
-                'configuracoes': rows,
-                'maior_valor': highest,
-                'referencia': reference,
-                'conjuntos_iguais': len(sets) == 1,
-                'calculado_em': now(),
-            }
-
-        with self.registro.lock:
-            return self.registro.read(build)
+        devices = {r['tempo_inferencia'].get('dispositivo') for r in rows}
+        return {
+            'configuracoes': rows,
+            'conjuntos_iguais': len({(r['conjunto'] or {}).get('id') for r in rows}) == 1,
+            # Sem o dispositivo registrado (modelos de antes da interface) não dá para afirmar que é o mesmo computador
+            'mesmo_dispositivo': len(devices) == 1 and None not in devices,
+            'calculado_em': now(),
+        }
 
 
     # ------------------------------------------------------------------ datasets

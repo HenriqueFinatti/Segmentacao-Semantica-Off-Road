@@ -46,7 +46,11 @@ export async function render(main, { id }, _consulta, contexto) {
     const tarefa = tarefaDe(contexto.estado, { sessao: id, configuracao: configuracaoId });
     const itens = [h('div', { class: 'linha-entre' }, h('strong', {}, nome), estado(execucao.estado))];
 
-    if (execucao.estado === 'processando') {
+    if (execucao.estado === 'processando' && execucao.etapa === 'videos') {
+      // As imagens já foram segmentadas; só conclui quando o vídeo segmentado estiver pronto para baixar
+      itens.push(h('p', { class: 'pequeno' }, `${(execucao.concluidas || []).length} imagens segmentadas. Falta montar o vídeo segmentado (original, sobreposição e máscara) para baixar.`));
+      if (tarefa) itens.push(progresso(tarefa.progresso.atual, tarefa.progresso.total, tarefa.progresso.texto));
+    } else if (execucao.estado === 'processando') {
       const atual = tarefa?.progresso.atual ?? execucao.progresso ?? 0;
       const total = tarefa?.progresso.total || execucao.total_atual || 0;
       itens.push(progresso(atual, total, `Processando: ${atual} de ${total} imagens concluídas com a ${nome}.`));
