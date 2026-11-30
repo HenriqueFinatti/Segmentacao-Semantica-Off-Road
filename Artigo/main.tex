@@ -658,6 +658,14 @@ naturais com alta precisão estatística \cite{10742323, s26061944}. Dessa forma
 de dados garante que a rede neural desenvolva a generalização necessária para operar sob copas de árvores 
 e em trilhas rurais com características visuais distintas. \cite{s26061944, s19112577}.
 
+O ajuste fino é realizado sobre toda a rede, sem congelamento de camadas, com o otimizador Adam, taxa de aprendizado de $10^{-4}$ 
+e lotes de $4$ imagens, embaralhadas a cada época. A função de perda é a entropia cruzada ponderada, com pesos $1,0$ para o fundo e $9,0$ 
+para a trilha, de modo a compensar o desbalanceamento entre as classes e penalizar mais fortemente os erros sobre a região navegável \cite{GARCIAGARCIA201841}. 
+Ao fim de cada época, o modelo é avaliado no conjunto de validação e os pesos com o maior mIoU de validação são preservados. 
+O treinamento é interrompido por \textit{early stopping} quando o mIoU de validação não melhora por $5$ épocas consecutivas, sem limite 
+fixo de épocas; assim, o modelo final corresponde à melhor época, e não à última. As duas arquiteturas são treinadas com exatamente 
+os mesmos hiperparâmetros.
+
 Um ponto crucial da nossa metodologia é a comparação de desempenho entre o DeepLabv3+ e o modelo FCN. 
 Enquanto o FCN é considerado o precursor da segmentação moderna por converter redes de classificação em predição densa pixel a pixel, 
 ele apresenta limitações em capturar informações de contexto global de forma invariante \cite{GARCIAGARCIA201841, DBLP:journals/corr/Garcia-GarciaOO17}. Em contrapartida, o DeepLab foi projetado 

@@ -1,7 +1,7 @@
 # TODO — Revisão do artigo (Artigo/main.tex)
 
 Linhas referentes a `Artigo/main.tex`. Caminhos de código relativos à raiz do repositório.
-Números de linha referem-se à versão original do `main.tex`. Deslocamentos após as correções: a partir da l. 215, +1 (item 2); a partir da l. 623, +16 no total (parágrafo do item 4).
+Números de linha referem-se à versão original do `main.tex`. Deslocamentos após as correções: a partir da l. 215, +1 (item 2); a partir da l. 623, +16 no total (parágrafo do item 4); a partir da l. 645, +24 no total (parágrafo do item 6).
 
 ## Datasets
 
@@ -35,7 +35,7 @@ Números de linha referem-se à versão original do `main.tex`. Deslocamentos ap
 
 ## Treinamento
 
-- [ ] **6. Hiperparâmetros, função de perda e critério de parada não descritos**
+- [x] **6. Hiperparâmetros, função de perda e critério de parada não descritos** → corrigido (parágrafo novo na Metodologia, após o de Transfer Learning).
   - Texto (l. 610–690): nenhuma menção a otimizador, learning rate, batch, pesos de classe, função de perda, early stopping/paciência.
   - Código: `modules/training/trainer/trainer.py` l. 50–51 (`CrossEntropyLoss` com `Class_Weights`), l. 93 (Adam); `configs/settings.json` l. 2, 8–12 (EarlyStopping, Patience 5, BATCH_SIZE 4, Image_Size 512, Learning_Rate 1e-4, Class_Weights [1.0, 9.0]).
 
