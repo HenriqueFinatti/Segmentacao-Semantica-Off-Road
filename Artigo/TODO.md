@@ -1,7 +1,7 @@
 # TODO — Revisão do artigo (Artigo/main.tex)
 
 Linhas referentes a `Artigo/main.tex`. Caminhos de código relativos à raiz do repositório.
-Números de linha referem-se à versão original do `main.tex`; a correção do item 2 acrescentou uma linha, então a partir da l. 215 os números atuais são +1.
+Números de linha referem-se à versão original do `main.tex`. Deslocamentos após as correções: a partir da l. 215, +1 (item 2); a partir da l. 623, +16 no total (parágrafo do item 4).
 
 ## Datasets
 
@@ -21,7 +21,7 @@ Números de linha referem-se à versão original do `main.tex`; a correção do 
   - `Artigo/referencias.bib`: nenhuma entrada para Freiburg Forest, Synthetic Offroad ou CaSSeD.
   - Código: `modules/dataset/downloaders/freiburg_downloader.py` l. 11 (deepscene.cs.uni-freiburg.de); `modules/dataset/downloaders/synthetic_downloader.py` l. 12 (Kaggle `konrmal94/synthetic-offroad-image-dataset`); `configs/paths.py` l. 39–40 (CaSSeD).
 
-- [ ] **4. Preparação dos dados não descrita (rótulos, recortes do CaSSeD, divisão treino/validação/teste)**
+- [x] **4. Preparação dos dados não descrita (rótulos, recortes do CaSSeD, divisão treino/validação/teste)** → corrigido (parágrafo novo na Metodologia, após o dos datasets).
   - Texto (l. 612–621): só cita a combinação dos datasets e a máscara binária.
   - Código: `configs/settings.json` l. 19–35 (cores de trilha por dataset: Freiburg `[170,170,170]`, Synthetic `[207,149,30]`, CaSSeD `[155,155,155]` e `[139,87,42]`, tolerância 10).
   - Código: `modules/dataset/cleaners/cassed_cleaner.py` l. 5–14 (descarta `Synthetic_Data`, `Train`, `Test`, `ROSBAGS`; usa só `Real_World_data`).
@@ -29,7 +29,7 @@ Números de linha referem-se à versão original do `main.tex`; a correção do 
   - Código: `modules/dataset/converters/synthetic_converter.py` l. 17–24 (split `val` do Synthetic vai para treino).
   - Código: `modules/training/dataset/split.py` + `settings.json` l. 16–17 (validação = 15% de cada dataset, seed 42).
 
-- [ ] **5. Valor da classe trilha na máscara**
+- [x] **5. Valor da classe trilha na máscara** → corrigido no texto; na Figura 7 continua pendente (item 25).
   - Texto (l. 616): "máscara binária contendo apenas as classes fundo (0) e trilha (255)".
   - Código: `modules/dataset/generators/mask_generator.py` l. 41–42 (máscara gravada com trilha = 1); `modules/models/registry.py` l. 4 (`NUM_CLASSES = 2`, classes 0 e 1). Só a predição salva usa 255 (`modules/segmentation/segmentation_service.py` l. 210).
 

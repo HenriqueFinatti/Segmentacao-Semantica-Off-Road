@@ -614,12 +614,27 @@ A etapa inicial da nossa pesquisa fundamenta-se na formulação da percepção d
 utilizando a combinação estratégica dos \textit{datasets} \textit{Freiburg Forest} \cite{valada2016}, \textit{Synthetic Offroad} \cite{malek2024} e \textit{CaSSeD} \cite{dabbiru2025} para o treinamento em ambientes de vegetação 
 densa e terrenos \textit{off-road} \cite{s19112577, s26061944, KABIR2025102644}. Evidências na literatura apontam que essa abordagem é fundamental por 
 deslocar o foco de vias urbanas padronizadas para a complexidade de terrenos naturais, onde a imagem de entrada ($512 \times 512$ pixels) é mapeada para 
-uma máscara binária contendo apenas as classes fundo ($0$) e trilha ($255$) \cite{LATEEF2019321, s19112577}. Essa combinação 
+uma máscara binária contendo apenas as classes fundo ($0$) e trilha ($1$) \cite{LATEEF2019321, s19112577}. Essa combinação 
 reside na exposição do modelo a variações extremas de iluminação, sombras sob copas de árvores e texturas rústicas de lama e cascalho, desafiando a invariância de qualquer 
 rede convolucional \cite{LATEEF2019321, BEYCIMEN2016113680}. A escassez de dados anotados pixel a pixel em vias não pavimentadas é mitigada pela fusão de fontes reais e sintéticas, 
 garantindo que o sistema aprenda os padrões visuais de solo navegável sem sofrer sobreajuste a uma única localização geográfica \cite{s19112577, s26061944}. 
 Consequentemente, essa diversificação de dados estabelece o alicerce metodológico necessário para que as redes desenvolvam alta capacidade de generalização em biomas e 
 ecossistemas diversos \cite{s26061944, KABIR2025102644}. 
+
+A preparação dos dados converte as anotações coloridas de cada \textit{dataset} em máscaras binárias de trilha. 
+Um pixel é rotulado como trilha quando sua cor está a até $10$ níveis, em cada canal RGB, da cor de trilha do 
+respectivo \textit{dataset}: a classe \textit{Trail} do \textit{Freiburg Forest}, a cor de trilha do \textit{Synthetic Offroad} 
+e, no \textit{CaSSeD}, as classes \textit{Smooth Trail} e \textit{Rough Trail}, unidas em uma única classe \cite{dabbiru2025}; 
+todos os demais pixels compõem o fundo. Do \textit{CaSSeD} são utilizadas apenas as imagens reais, descartando-se o 
+conjunto sintético gerado pelo simulador MAVS. No \textit{Freiburg Forest} e no \textit{Synthetic Offroad}, preserva-se a 
+divisão entre treino e teste definida pelos autores, com o subconjunto de validação do \textit{Synthetic Offroad} incorporado 
+ao treino. No \textit{CaSSeD}, a divisão é feita por trilha: as gravações \textit{Main\_Trail} e \textit{Powerline} compõem 
+o teste e as demais (\textit{Brown\_field}, \textit{NorthFarm} e \textit{Fogdata}) o treino, evitando que quadros quase 
+idênticos de uma mesma gravação apareçam nos dois conjuntos. Em seguida, $15\%$ das imagens de treino de cada \textit{dataset} 
+são separadas para validação com semente fixa, garantindo que FCN e DeepLabv3+ sejam treinados e validados sobre 
+exatamente as mesmas imagens. Por fim, imagens e máscaras são redimensionadas para $512 \times 512$ pixels, as máscaras 
+por vizinho mais próximo para não gerar valores intermediários entre as classes, e as imagens são normalizadas com a 
+média e o desvio padrão do ImageNet.
 
 Um pilar central da metodologia é a análise comparativa entre as arquiteturas \textbf{FCN} e \textbf{DeepLabv3+}, ambas construídas sobre a mesma \textit{backbone} 
 ResNet-152 para garantir uma avaliação isenta \cite{Long2015, LATEEF2019321, Sgibnev2020}. 
