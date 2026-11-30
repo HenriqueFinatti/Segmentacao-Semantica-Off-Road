@@ -16,7 +16,7 @@ Números de linha referem-se à versão original do `main.tex`; a correção do 
   - Código: `configs/settings.json` l. 4–6 (`Freiburg_Forest`, `Synthetic_Offroad`, `CaSSeD` = true); `modules/models/registry.py` l. 6–9 (FCN e DeepLabV3+ treinados).
   - Código: `modules/dataset/converters/freiburg_converter.py` l. 13–52 copia os splits `test` e `train` do Freiburg; em `dataset/train/original` o primeiro índice Freiburg é `Freiburg_Forest_136` (136 imagens antes dele, só no teste).
 
-- [ ] **3. Datasets sem referência bibliográfica** → entradas `valada2016`, `malek2024`, `dabbiru2025` adicionadas e citadas na l. 482; falta citar na Metodologia (l. 613).
+- [x] **3. Datasets sem referência bibliográfica** → corrigido (entradas `valada2016`, `malek2024`, `dabbiru2025`, citadas na Revisão e na Metodologia).
   - Texto (l. 613): "Freiburg Forest, Synthetic Offroad e CaSSeD" sem citação de origem de nenhum dos três.
   - `Artigo/referencias.bib`: nenhuma entrada para Freiburg Forest, Synthetic Offroad ou CaSSeD.
   - Código: `modules/dataset/downloaders/freiburg_downloader.py` l. 11 (deepscene.cs.uni-freiburg.de); `modules/dataset/downloaders/synthetic_downloader.py` l. 12 (Kaggle `konrmal94/synthetic-offroad-image-dataset`); `configs/paths.py` l. 39–40 (CaSSeD).
