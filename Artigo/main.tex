@@ -494,8 +494,8 @@ testado contra os padrões mais influentes da área.
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=\linewidth]{imagens/FCN.png}
-    \caption{Arquitetura da FCN \cite{FCN}.}
+    \includegraphics[width=\linewidth]{imagens/fcn-implementada.png}
+    \caption{Arquitetura da FCN implementada neste trabalho: a ResNet-152 pré-treinada extrai um mapa de características a $1/32$ da resolução, a cabeça de classificação gera um mapa por classe e a interpolação bilinear restaura diretamente a resolução de entrada, sem fusão de camadas intermediárias. $C$ indica o número de canais e a fração, a resolução em relação à entrada.}
     \label{fig:FCN example.png}
 \end{figure}
 

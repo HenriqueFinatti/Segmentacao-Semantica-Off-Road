@@ -128,7 +128,7 @@ Números de linha referem-se à versão original do `main.tex` e ficaram defasad
   - Arquivo: `Artigo/imagens/Imagem-introducao.png` — saída com 6 classes (Trilha, Vegetação densa, Vegetação baixa, Tronco, Rocha, Céu).
   - Texto (l. 612): "segmentação semântica binária"; código: `modules/models/registry.py` l. 4 (`NUM_CLASSES = 2`).
 
-- [ ] **23. Figura 5 (FCN) não corresponde à FCN implementada**
+- [x] **23. Figura 5 (FCN) não corresponde à FCN implementada** → substituída por diagrama próprio (`imagens/fcn-implementada.png`).
   - Arquivo: `Artigo/imagens/FCN.png` — rede tipo VGG (32–512 canais, "Conv + Tanh + Mvn", MaxPooling) com fusões Pred1–Pred4.
   - Código: `modules/models/fcn.py` (ResNet-152 + Conv 3×3/1×1 + interpolação bilinear direta, sem fusões).
   - `referencias.bib` l. 228–237: fonte da figura é um artigo de ressonância cardíaca.
