@@ -704,7 +704,7 @@ permitindo a execução de testes rigorosos que seriam perigosos ou dispendiosos
 etapa de validação crucial, garantindo que o sistema de percepção opere de forma confiável antes de qualquer 
 implementação em veículos físicos. Podemos observar na imagem 7 o fluxograma de ilustração do passo a passo da nossa metodologia.
 
-Adotando como cenário o Mapa 2 (\textit{Mountain 2}) do \textit{benchmark} de generalização \textit{off-road} proposto por Han et al., o ambiente apresenta extrema 
+Adotando como cenário o mapa \texttt{Offroad\_2} do \textit{benchmark} de generalização \textit{off-road} proposto por Han et al., o ambiente apresenta extrema 
 complexidade topográfica, caracterizando-se por estradas florestais não pavimentadas, 
 aclives e declives acentuados, curvas fechadas e ausência total de sinalização \cite{Han2021}. O experimento roda em modo síncrono a $10\text{ Hz}$ com um veículo 
 Nissan Patrol equipado com câmera frontal RGB ($800 \times 600$ pixels, FOV $90^\circ$, montada a $1,7\text{ m}$ de altura) \cite{Han2021}. A máscara binária predita 
@@ -847,12 +847,10 @@ veicular \cite{Maturana2017, 10.1145/3729420}.
 Em síntese, a combinação de elevada acurácia geométrica com notável velocidade de 
 processamento consolida a FCN como uma solução altamente competitiva para a
 segmentação de trilhas em sequências de vídeo. A obtenção de um $mIoU$ máximo de $95,48\%$ 
-aliada a taxas de inferência superiores a $87\text{ FPS}$ em vídeo garante 
-a preservação da consistência temporal inter-quadros, minimizando oscilações 
-indesejadas na predição das bordas da via \cite{Long2015, s26061944, Sehar2022}. Essa 
-agilidade no processamento reduz ruídos decorrentes da trepidação da câmera em 
-superfícies irregulares, provendo ao planejador de rotas um mapa de trafegabilidade 
-estável e atualizado em alta frequência \cite{s26061944, 9551643}. Dessa forma, 
+aliada a taxas de inferência superiores a $87\text{ FPS}$ em vídeo permite atualizar a máscara de trilha em alta 
+frequência. Como cada quadro é segmentado de forma independente, sem suavização temporal, essa frequência não assegura 
+por si só a estabilidade das bordas entre quadros consecutivos, mas encurta o intervalo entre atualizações, favorecendo 
+um mapa de trafegabilidade sempre atualizado para o controle do veículo. Dessa forma, 
 os resultados experimentais comprovam que a FCN equilibra de maneira eficiente a 
 acurácia de classificação densa e a velocidade de execução, apresentando grande 
 potencial para aplicação em tempo real em plataformas robóticas operando em
@@ -929,7 +927,7 @@ A integração da arquitetura DeepLabv3+ ao simulador CARLA (versão 0.9.6) cons
 transição da avaliação estática para a validação em malha fechada em ambiente 
 virtual dinâmico e altamente realista. Evidências 
 experimentais demonstram que o modelo foi 
-acoplado ao ciclo de execução do simulador no cenário \textit{Mountain 2}, processando em tempo 
+acoplado ao ciclo de execução do simulador no mapa \texttt{Offroad\_2}, processando em tempo 
 real o fluxo de quadros capturados. Essa infraestrutura permitiu submeter o 
 sistema perceptivo a variações contínuas de perspectiva e 
 inclinação causadas pela topografia acentuada do ambiente 
@@ -964,18 +962,16 @@ pista em curvas acentuadas e aclives acentuados \cite{10742323, BEYCIMEN20261136
     \label{fig:carla_simulation} 
 \end{figure} 
 
-A execução bem-sucedida das rotas no ambiente \textit{Mountain 2} validou a 
+A execução bem-sucedida das rotas no mapa \texttt{Offroad\_2} validou a 
 viabilidade prática da arquitetura DeepLabv3+ como motor perceptual primário para a 
 condução \textit{off-road}. Durante os ensaios dinâmicos, a 
 inferência por quadro, incluindo o pré-processamento da imagem e a transferência da 
 máscara para a CPU, sustentou uma latência média de \textcolor{red}{XX,XX}$\text{ ms}$ 
 (aproximadamente \textcolor{red}{XX}$\text{ FPS}$), permitindo que o ciclo de 
 controle recebesse atualizações semânticas sem atrasos perceptíveis no acionamento dos atuadores 
-veiculares. A preservação da consistência temporal 
-inter-quadros reduziu oscilações bruscas no volante 
-virtual e suavizou a trajetória da plataforma robótica, 
-mesmo em trechos caracterizados por sombras densas e 
-vegetação rasteira adjacente \cite{s26061944, Sehar2022}. Dessa maneira, 
+veiculares. O cálculo do esterço como média das três linhas de referência atenuou variações bruscas no volante virtual e, nos 
+quadros em que a trilha não foi detectada, a manutenção do último comando de esterço válido preservou a continuidade 
+da trajetória, mesmo em trechos caracterizados por sombras densas e vegetação rasteira adjacente. Dessa maneira, 
 a validação em malha fechada confirma que a segmentação de alta 
 fidelidade promovida pelo DeepLabv3+ constitui um elemento 
 fundamental, robusto e eficiente para guiar a trajetória de 

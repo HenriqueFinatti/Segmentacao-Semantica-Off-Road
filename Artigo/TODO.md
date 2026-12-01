@@ -92,14 +92,14 @@ Números de linha referem-se à versão original do `main.tex` e ficaram defasad
   - Texto (l. 725): mesmo valor, 12,78 ms, é o do teste em vídeo.
   - Código: `modules/driving/server.py` l. 66–68 (latência medida no CARLA, `inference_ms`); `modules/driving/recorder.py` l. 185 (`summary.json` → `inference_ms`).
 
-- [ ] **17. Consistência temporal inter-quadros sem mecanismo correspondente**
+- [x] **17. Consistência temporal inter-quadros sem mecanismo correspondente** → corrigido.
   - Texto (l. 813–815): taxas de inferência "garante a preservação da consistência temporal inter-quadros".
   - Texto (l. 936–939): "A preservação da consistência temporal inter-quadros reduziu oscilações bruscas no volante virtual".
   - Código: `modules/driving/server.py` l. 63–120 e `modules/driving/steering.py` l. 69–93 (cada quadro segmentado e convertido em esterço de forma independente; sem filtro temporal; só repete o último esterço quando a trilha some, l. 114–116).
 
 ## CARLA
 
-- [ ] **18. Nome do mapa**
+- [x] **18. Nome do mapa** → corrigido no texto (`Offroad_2`); Figura 7 segue no item 25.
   - Texto (l. 668, 895, 930; Figura 7): "Mapa 2 (Mountain 2)" / "Mountain 2".
   - Código: `modules/driving/server.py` l. 33 (`map_name = 'Offroad_2'`); `configs/carla/Offroad_2.csv`; `configs/carla/README.md`.
 
