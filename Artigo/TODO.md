@@ -151,7 +151,7 @@ Números de linha referem-se à versão original do `main.tex` e ficaram defasad
   - Repositório: `results/` contém só `configuracoes/`, `registro.json`, `logs_sistema.txt`; `.gitignore` (seção Interface) ignora `results/`.
   - `results/configuracoes/<id>/images/`: só 01–05, 07, 08 (sem `09_tempo_inferencia_*`).
 
-- [ ] **28. Figuras sem referência no texto e referências fixas/incompletas**
+- [x] **28. Figuras sem referência no texto e referências fixas/incompletas** → labels renomeados, números fixos trocados por `\ref` e figuras citadas no texto (exceto YAMAHA, que será removida).
   - Figuras 3, 4, 5, 6 e 8–16 não são citadas no texto.
   - Texto (l. 218, 263): "Figura 1", "Figura 2" escritos à mão (sem `\ref`).
   - Texto (l. 666): "na imagem 7" (sem `\ref`, "imagem" em vez de "Figura").
@@ -160,16 +160,16 @@ Números de linha referem-se à versão original do `main.tex` e ficaram defasad
 
 ## Referências
 
-- [ ] **29. Chave de citação inexistente**
+- [x] **29. Chave de citação inexistente** → corrigido.
   - Texto (l. 618, 631, 633): `\cite{..., BEYCIMEN2016113680}`.
   - `referencias.bib` l. 115: chave existente é `BEYCIMEN2026113680`. PDF (p. 7–8) imprime "BEYCIMEN2016113680".
 
-- [ ] **30. Entradas duplicadas / dados incorretos na bibliografia**
+- [x] **30. Entradas duplicadas / dados incorretos na bibliografia** → corrigido (Long e Garcia-Garcia unificados; páginas de Han2021; Maturana2017 sem alteração).
   - `referencias.bib` l. 220 (`Long2015`) e l. 270 (`Long_2015_CVPR`): mesmo artigo; texto usa as duas (l. 650 usa `Long_2015_CVPR`).
   - `referencias.bib` l. 63–68: chave `Maturana2017` com `year = {2018}`.
   - `referencias.bib` l. 278–286 (`Han2021`): páginas `136071--136081` (publicação: 136071–136082).
 
-- [ ] **31. Artigos originais do DeepLabv3+ e do CARLA não citados**
+- [x] **31. Artigos originais do DeepLabv3+ e do CARLA não citados** → corrigido (`chen2018deeplabv3plus`, `dosovitskiy2017carla`).
   - `referencias.bib`: sem entrada para DeepLabv3+ (Chen et al.) nem para o CARLA (Dosovitskiy et al.).
   - Texto (l. 498–565, 568–608): DeepLabv3+ e CARLA descritos citando apenas surveys.
 

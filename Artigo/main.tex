@@ -216,7 +216,7 @@ ampliando a diversidade estatística dos dados de treinamento \cite{Sgibnev2020,
 Adicionalmente, buscaremos comparar quantitativamente o desempenho do DeepLab com o modelo FCN e linkando esses 
 objetivos à aplicação prática, visamos garantir que a saída da segmentação possa ser 
 integrada a um loop de controle em malha fechada, permitindo a navegação autônoma realística \cite{10.1145/3729420, BEYCIMEN2026113680}.
-A Figura~\ref{fig:introducao-image.png} ilustra a tarefa: a partir de uma imagem de entrada, o DeepLabv3+ prediz a máscara binária da trilha, que pode ser sobreposta à cena para indicar a região navegável.
+A Figura~\ref{fig:introducao} ilustra a tarefa: a partir de uma imagem de entrada, o DeepLabv3+ prediz a máscara binária da trilha, que pode ser sobreposta à cena para indicar a região navegável.
 
 A abordagem metodológica fundamenta-se na estratégia \textit{sim-to-real}, combinando 
 dados de simulação de alta fidelidade com imagens capturadas em cenários 
@@ -244,7 +244,7 @@ modelo DeepLab\cite{BEYCIMEN2026113680, Maturana2017}.
     \centering
     \includegraphics[width=\linewidth]{imagens/introducao-segmentacao-binaria.png}
     \caption{Exemplo de segmentação binária com o DeepLabv3+: (a) imagem de entrada, (b) máscara predita, com a trilha em branco, e (c) trilha predita sobreposta em vermelho à imagem original.}
-    \label{fig:introducao-image.png}
+    \label{fig:introducao}
 \end{figure}
 
 \FloatBarrier
@@ -259,9 +259,9 @@ utiliza caixas delimitadoras
 \textit{(bounding boxes)}, a segmentação provê uma compreensão granular da cena ao delinear as formas exatas e os limites dos objetos e
 superfícies \cite{GARCIAGARCIA201841, s19112577}. Este processo é o passo natural na evolução da inferência visual, progredindo de uma 
 classificação global para uma
-inferência de grão fino necessária para a compreensão completa da cena \cite{Sehar2022, DBLP:journals/corr/Garcia-GarciaOO17}. Portanto, 
+inferência de grão fino necessária para a compreensão completa da cena \cite{Sehar2022, GARCIAGARCIA201841}. Portanto, 
 a segmentação semântica atua como a base perceptiva
-que permite a um sistema autônomo "enxergar" e categorizar cada centímetro do ambiente visível. Como analisado na Figura 2, vemos a 
+que permite a um sistema autônomo "enxergar" e categorizar cada centímetro do ambiente visível. Como analisado na Figura~\ref{fig:segmentacao-semantica}, vemos a 
 diferença entre segmentação e a classificação e detecção de objetos.
 
 Atualmente, o estado da arte na segmentação semântica foca na superação de desafios como a variabilidade de iluminação, oclusões e a
@@ -277,7 +277,7 @@ precisa e contextualizada do mundo.
     \centering
     \includegraphics[width=\linewidth]{imagens/SegSemantica.png}
     \caption{Diferença entre os tipos de reconhecimento de imagens \cite{Jaikumar}.}
-    \label{fig:jaikumar.png}
+    \label{fig:segmentacao-semantica}
 \end{figure}
 
 Para o objetivo de segmentar caminhos \textit{off-road}, a segmentação semântica é indispensável para distinguir superfícies navegáveis de
@@ -318,7 +318,7 @@ relevância tática para a condução autônoma \cite{s26061944}.
     \centering
     \includegraphics[width=\linewidth]{imagens/YamahaDataset.png}
     \caption{Imagens da Segmentação Semântica do \textit{dataset} YAMAHA \cite{Maturana2017}.}
-    \label{fig:YAMAHAexemple.png}
+    \label{fig:yamaha}
 \end{figure}
 
 \subsection{Deep Learning}
@@ -386,7 +386,7 @@ continuidade temporal em sequências de vídeo \cite{LATEEF2019321, Sehar2022}. 
 permite que as CNNs modernas operem de forma rápida e precisa em
 dispositivos móveis e robôs.
 
-Em nosso projeto, as CNNs atuarão como o motor de extração de características para identificar padrões de terreno \textit{off-road},
+Em nosso projeto, as CNNs atuarão como o motor de extração de características (Figura~\ref{fig:cnn}) para identificar padrões de terreno \textit{off-road},
 como a densidade da vegetação ou a irregularidade do solo \cite{Maturana2017, 10742323}. Utilizaremos a arquitetura ResNet 
 como base para
 nossos modelos de segmentação, aproveitando sua capacidade de manter resoluções espaciais ricas através de suas conexões 
@@ -400,7 +400,7 @@ matemáticas prontas para a tomada de decisão do veículo.
     \centering
     \includegraphics[width=\linewidth]{imagens/CNNextration.png}
     \caption{Exemplo de extração de features utilizando uma CNN \cite{CNN-image}.}
-    \label{fig:CNNexample.png}
+    \label{fig:cnn}
 \end{figure}
 
 
@@ -456,7 +456,7 @@ veículo autônomo navegue com segurança, minimizando ambiguidades sistemática
 A arquitetura FCN consolidou-se como o marco fundamental da segmentação semântica moderna ao redefinir redes de classificação para a 
 predição densa pixel a pixel \cite{LATEEF2019321, GARCIAGARCIA201841, Long2015}. O conceito 
 central introduzido por Long et al. consiste na "convolucionalização" de arquiteturas consagradas, substituindo as camadas 
-totalmente conectadas por camadas convolucionais \cite{Long2015, DBLP:journals/corr/Garcia-GarciaOO17, 10742323}. Esse 
+totalmente conectadas por camadas convolucionais \cite{Long2015, GARCIAGARCIA201841, 10742323}. Esse 
 processo permite que a rede aceite entradas de qualquer tamanho e produza mapas de calor espaciais 
 correspondentes às dimensões da imagem original através de um aprendizado fim-a-fim 
 \cite{Long2015, s19112577, Maturana2017}. Portanto, a FCN atua como o alicerce metodológico que transformou o 
@@ -468,7 +468,7 @@ mostram que, enquanto as camadas profundas extraem a informação semântica gro
 preservam os detalhes de aparência e bordas \cite{Long2015, Sehar2022, Maturana2017}. Ao fundir predições de
 diferentes níveis o modelo consegue recuperar informações espaciais perdidas durante o processo de \textit{downsampling} 
 por \textit{pooling} \cite{Long2015, LATEEF2019321, 10742323}. 
-Neste trabalho, contudo, a FCN é implementada em sua forma mais simples, sem a fusão de camadas intermediárias: a predição 
+Neste trabalho, contudo, a FCN é implementada em sua forma mais simples (Figura~\ref{fig:fcn}), sem a fusão de camadas intermediárias: a predição 
 gerada a $1/32$ da resolução é ampliada diretamente por interpolação bilinear, de forma análoga à variante FCN-32s \cite{Long2015}. 
 Assim, a FCN atua como uma referência sem recuperação de detalhes por fusão de escalas, recurso que no presente trabalho fica 
 a cargo do decodificador do DeepLabv3+.
@@ -496,7 +496,7 @@ testado contra os padrões mais influentes da área.
     \centering
     \includegraphics[width=\linewidth]{imagens/fcn-implementada.png}
     \caption{Arquitetura da FCN implementada neste trabalho: a ResNet-152 pré-treinada extrai um mapa de características a $1/32$ da resolução, a cabeça de classificação gera um mapa por classe e a interpolação bilinear restaura diretamente a resolução de entrada, sem fusão de camadas intermediárias. $C$ indica o número de canais e a fração, a resolução em relação à entrada.}
-    \label{fig:FCN example.png}
+    \label{fig:fcn}
 \end{figure}
 
 \subsection{DeepLabv3+}
@@ -545,7 +545,7 @@ de convoluções dilatadas é o componente fundamental que garante que o modelo 
 mapear trilhas com limites visualmente ambíguos.
 
 A introdução do modelo DeepLabv3+ representou um marco adicional ao adotar uma estrutura do 
-tipo codificador-decodificador para refinar a delineação de objetos \cite{LATEEF2019321, Sgibnev2020, BEYCIMEN2026113680}. Evidências 
+tipo codificador-decodificador para refinar a delineação de objetos \cite{chen2018deeplabv3plus, LATEEF2019321, Sgibnev2020, BEYCIMEN2026113680}. Evidências 
 mostram que, nesta arquitetura, as características ricas em contexto do codificador
 são fundidas com informações espaciais de baixo nível através de um decodificador eficaz \cite{LATEEF2019321, Sgibnev2020, s19112577}. 
 Esse processo permite recuperar detalhes espaciais perdidos durante a compressão de dados, resultando em 
@@ -566,14 +566,14 @@ percepção identifique o caminho navegável em cenários rurais onde a geometri
     \centering
     \includegraphics[width=\linewidth]{imagens/deeplab-implementado.png}
     \caption{Arquitetura do DeepLabv3+ implementado neste trabalho: o ASPP processa o mapa da ResNet-152 a $1/32$ da resolução com quatro convoluções paralelas e um ramo de \textit{pooling} global; sua saída é ampliada $8$ vezes e concatenada (cat) às características de baixo nível da \textit{layer1}, a $1/4$ da resolução e reduzidas a $48$ canais, antes do decodificador e da interpolação final. $C$ indica o número de canais e a fração, a resolução em relação à entrada.}
-    \label{fig:DeepLab-example.png}
+    \label{fig:deeplab}
 \end{figure}
 
 
 \subsection{O Simulador CARLA}
 
 O simulador Car Learning to Act (CARLA) estabelece-se como uma das ferramentas de código aberto mais robustas e fundamentais para o 
-desenvolvimento e validação de sistemas de direção autônoma em ambientes urbanos e complexos \cite{10.1145/3729420, 9288755}. Atualmente, o é amplamente 
+desenvolvimento e validação de sistemas de direção autônoma em ambientes urbanos e complexos \cite{dosovitskiy2017carla, 10.1145/3729420, 9288755}. Atualmente, o é amplamente 
 utilizado por pesquisadores e pela indústria para realizar treinamentos e testes rigorosos de algoritmos de percepção e controle, 
 permitindo a simulação de cenários que seriam dispendiosos ou perigosos de serem executados no mundo real \cite{9288755, 10.1145/3729420}. Através de sua arquitetura, 
 o simulador oferece um ambiente controlado onde é possível avaliar o desempenho de ponta a ponta de veículos autônomos, 
@@ -620,7 +620,7 @@ densa e terrenos \textit{off-road} \cite{s19112577, s26061944, KABIR2025102644}.
 deslocar o foco de vias urbanas padronizadas para a complexidade de terrenos naturais, onde a imagem de entrada ($512 \times 512$ pixels) é mapeada para 
 uma máscara binária contendo apenas as classes fundo ($0$) e trilha ($1$) \cite{LATEEF2019321, s19112577}. Essa combinação 
 reside na exposição do modelo a variações extremas de iluminação, sombras sob copas de árvores e texturas rústicas de lama e cascalho, desafiando a invariância de qualquer 
-rede convolucional \cite{LATEEF2019321, BEYCIMEN2016113680}. A escassez de dados anotados pixel a pixel em vias não pavimentadas é mitigada pela fusão de fontes reais e sintéticas, 
+rede convolucional \cite{LATEEF2019321, BEYCIMEN2026113680}. A escassez de dados anotados pixel a pixel em vias não pavimentadas é mitigada pela fusão de fontes reais e sintéticas, 
 garantindo que o sistema aprenda os padrões visuais de solo navegável sem sofrer sobreajuste a uma única localização geográfica \cite{s19112577, s26061944}. 
 Consequentemente, essa diversificação de dados estabelece o alicerce metodológico necessário para que as redes desenvolvam alta capacidade de generalização em biomas e 
 ecossistemas diversos \cite{s26061944, KABIR2025102644}. 
@@ -647,15 +647,15 @@ Na FCN ($67,6$ milhões de parâmetros), a projeção espacial é realizada por 
 direta até a resolução original \cite{Long2015}. Em contrapartida, o DeepLabv3+ ($75,0$ milhões de parâmetros) supera as limitações contextuais da FCN ao integrar o módulo 
 ASPP com cinco ramos paralelos de $256$ filtros (convolução $1 \times 1$, três convoluções dilatadas $3 \times 3$ com taxas $6, 12$ e $18$, e 
 \textit{Global Average Pooling}), combinado à fusão de características de baixo nível ($48$ canais extraídos a $1/4$ da resolução) \cite{LATEEF2019321, Sgibnev2020}. 
-Diferentemente da proposta original do DeepLabv3+, que aplica convoluções dilatadas nos últimos blocos da ResNet para 
-manter o mapa de características a $1/16$ da resolução, a implementação deste trabalho mantém a ResNet-152 em sua forma 
+Diferentemente da proposta original do DeepLabv3+ \cite{chen2018deeplabv3plus}, que aplica convoluções dilatadas nos últimos blocos da ResNet para 
+manter o mapa de características a $1/16$ da resolução, a implementação deste trabalho (Figura~\ref{fig:deeplab}) mantém a ResNet-152 em sua forma 
 padrão; assim, o ASPP opera sobre o mapa a $1/32$ da resolução ($16 \times 16$ pixels), e as convoluções dilatadas 
 restringem-se aos seus ramos. Nessa resolução, as taxas $12$ e $18$ ultrapassam a maior parte do mapa, de modo que esses 
 ramos atuam predominantemente sobre o próprio pixel central. 
 Embora a FCN apresente um tempo de processamento ligeiramente menor, o mecanismo de amostragem multi-escala do DeepLabv3+ é indispensável para distinguir trilhas 
-estreitas ao horizonte de áreas de grama visualmente similares em primeiro plano \cite{LATEEF2019321, BEYCIMEN2016113680}. 
+estreitas ao horizonte de áreas de grama visualmente similares em primeiro plano \cite{LATEEF2019321, BEYCIMEN2026113680}. 
 Portanto, essa comparação quantitativa permitirá fundamentar cientificamente o equilíbrio ideal entre velocidade de inferência e acurácia de borda para a 
-condução autônoma \cite{GARCIAGARCIA201841, BEYCIMEN2016113680}. 
+condução autônoma \cite{GARCIAGARCIA201841, BEYCIMEN2026113680}. 
 
 Para contornar a limitação de amostras anotadas e acelerar a convergência do aprendizado, adotamos a técnica de Transfer Learning utilizando como extrator 
 de características a arquitetura ResNet-152 pré-treinada na base ImageNet (\textit{IMAGENET1K\\\_V1}) \cite{He2016, Sgibnev2020}. Do ponto de vista técnico, 
@@ -677,11 +677,11 @@ os mesmos hiperparâmetros.
 
 Um ponto crucial da nossa metodologia é a comparação de desempenho entre o DeepLabv3+ e o modelo FCN. 
 Enquanto o FCN é considerado o precursor da segmentação moderna por converter redes de classificação em predição densa pixel a pixel, 
-ele apresenta limitações em capturar informações de contexto global de forma invariante \cite{GARCIAGARCIA201841, DBLP:journals/corr/Garcia-GarciaOO17}. Em contrapartida, o DeepLab foi projetado 
+ele apresenta limitações em capturar informações de contexto global de forma invariante \cite{GARCIAGARCIA201841}. Em contrapartida, o DeepLab foi projetado 
 para superar essas falhas por meio da agregação de contexto em múltiplas escalas pelo módulo ASPP e do refinamento espacial realizado pelo decodificador \cite{LATEEF2019321, GARCIAGARCIA201841}. Analisaremos métricas como o 
 tempo de inferência e a acurácia, visto que modelos FCN tendem a ser mais rápidos, porém menos precisos em bordas complexas se 
-comparados ao DeepLabv3+ \cite{Maturana2017, Long_2015_CVPR}. Essa análise comparativa permitirá justificar a escolha do modelo mais adequado para o equilíbrio entre 
-segurança e velocidade de processamento \cite{DBLP:journals/corr/Garcia-GarciaOO17, BEYCIMEN2026113680}.
+comparados ao DeepLabv3+ \cite{Maturana2017, Long2015}. Essa análise comparativa permitirá justificar a escolha do modelo mais adequado para o equilíbrio entre 
+segurança e velocidade de processamento \cite{GARCIAGARCIA201841, BEYCIMEN2026113680}.
 
 A análise quantitativa dos resultados será pautada na métrica de mIoU. 
 As métricas são calculadas a partir da matriz de confusão acumulada sobre todos os pixels do conjunto avaliado, 
@@ -697,12 +697,12 @@ rigorosa de métricas permite identificar onde o modelo apresenta confusão sist
 Portanto, a avaliação detalhada fornecerá os dados necessários para refinamentos futuros na arquitetura ou no processo de 
 aumento de dados \cite{10742323, s26061944}.
 
-A validação em ambiente simulado e em malha fechada é executada no simulador CARLA (versão 0.9.6), fundamental para validar a robustez do 
+A validação em ambiente simulado e em malha fechada é executada no simulador CARLA (versão 0.9.6) \cite{dosovitskiy2017carla}, fundamental para validar a robustez do 
 modelo de segmentação em um ambiente virtual controlado e altamente realista. Evidências na literatura destacam que o CARLA 
 é uma das plataformas de código aberto mais eficazes para o treinamento e validação de sistemas de direção autônoma, 
 permitindo a execução de testes rigorosos que seriam perigosos ou dispendiosos no mundo real \cite{10.1145/3729420, 9288755}. Portanto, o CARLA atua como uma 
 etapa de validação crucial, garantindo que o sistema de percepção opere de forma confiável antes de qualquer 
-implementação em veículos físicos. Podemos observar na imagem 7 o fluxograma de ilustração do passo a passo da nossa metodologia.
+implementação em veículos físicos. A Figura~\ref{fig:metodologia} apresenta o fluxograma do passo a passo da nossa metodologia.
 
 Adotando como cenário o mapa \texttt{Offroad\_2} do \textit{benchmark} de generalização \textit{off-road} proposto por Han et al., o ambiente apresenta extrema 
 complexidade topográfica, caracterizando-se por estradas florestais não pavimentadas, 
@@ -726,7 +726,7 @@ freado proporcionalmente ao esterço sempre que $|\delta| > 0,1$ e a velocidade 
     \centering
     \includegraphics[width=\linewidth]{imagens/metodologia-fluxograma.png}
     \caption{Fluxograma para ilustração da nossa metodologia.}
-    \label{fig:metodologia_fluxograma.png}
+    \label{fig:metodologia}
 \end{figure}
 
 Por fim, a metodologia contempla a avaliação da viabilidade de processamento em tempo real. 
@@ -744,7 +744,7 @@ assegura que o sistema não apenas "enxergue" o caminho, mas o faça com a agili
 A análise do processo de convergência do modelo DeepLabv3+ demonstra a eficácia do treinamento 
 e a rápida estabilização dos parâmetros da rede para a identificação de trilhas \textit{off-road}. 
 Os registros de treinamento indicam que a função de perda (\textit{loss}) 
-apresentou uma trajetória decrescente contínua. O maior mIoU de validação foi obtido na $16^{\text{a}}$ 
+apresentou uma trajetória decrescente contínua (Figura~\ref{fig:deeplab-convergencia}). O maior mIoU de validação foi obtido na $16^{\text{a}}$ 
 época, cujos pesos foram preservados como modelo final, e o mecanismo de \textit{early stopping} encerrou o 
 treinamento após $5$ épocas consecutivas sem melhora, com tempo total de $57\text{ minutos e } 13\text{ segundos}$. Concomitantemente, 
 a acurácia de validação alcançou o pico de $99,08\%$ ($0,9908$), 
@@ -763,15 +763,15 @@ estruturados \cite{BEYCIMEN2026113680, s19112577}.
     \centering
     \includegraphics[width=\linewidth]{imagens/resultados/deeplabv3+/04_convergence.png}
     \caption{Métricas do modelo DeepLabv3+.}
-    \label{fig:deep-lab-metrics.png}
+    \label{fig:deeplab-convergencia}
 \end{figure}
 
 Além da acurácia geométrica na delimitação das vias, a 
 viabilidade operacional da arquitetura é corroborada pelos 
 reduzidos tempos de inferência aferidos por quadro. Nos testes 
-sobre os quadros extraídos de um vídeo, o modelo registrou tempo médio de
+sobre os quadros extraídos de um vídeo (Figura~\ref{fig:deeplab-tempo-video}), o modelo registrou tempo médio de
 processamento de $12,78\text{ ms}$ por quadro, com percentil 95 (P95) fixado 
-em $13,43\text{ ms}$; já na avaliação sobre o conjunto de teste estático,
+em $13,43\text{ ms}$; já na avaliação sobre o conjunto de teste estático (Figura~\ref{fig:deeplab-tempo-teste}),
 a latência média foi de $13,59\text{ ms}$ (P95 de $13,62\text{ ms}$). Essa faixa de 
 latência equivale a uma taxa de inferência entre $73\text{ e } 78\text{ FPS}$ (quadros por segundo), 
 posicionando a rede amplamente dentro dos requisitos de tempo real 
@@ -788,20 +788,20 @@ veiculares em tempo real \cite{Maturana2017, 10.1145/3729420}.
     \centering
     \includegraphics[width=\linewidth]{imagens/resultados/deeplabv3+/09_tempo_inferencia_teste.png}
     \caption{Tempo de inferência do teste do modelo DeepLabv3+.}
-    \label{fig:metrics.png}
+    \label{fig:deeplab-tempo-teste}
 \end{figure}
 
 \begin{figure}[t]
     \centering
     \includegraphics[width=\linewidth]{imagens/resultados/deeplabv3+/09_tempo_inferencia_video.png}
     \caption{Tempo de inferência do vídeo do modelo DeepLabv3+.}
-    \label{fig:metrics2.png}
+    \label{fig:deeplab-tempo-video}
 \end{figure}
 
 A arquitetura FCN demonstrou elevada estabilidade de aprendizado e convergência eficaz durante a tarefa 
 de segmentação semântica para identificação de trilhas \textit{off-road}. 
 Os registros de treinamento indicam que a função \textit{loss} apresentou um 
-declínio contínuo e progressivo, enquanto a acurácia de validação atingiu o valor 
+declínio contínuo e progressivo (Figura~\ref{fig:fcn-convergencia}), enquanto a acurácia de validação atingiu o valor 
 máximo de $98,51\%$ ($0,9851$) e o \textbf{mIoU} de validação alcançou o 
 pico de $95,48\%$ ($0,9548$) na $19^{\text{a}}$ época, cujos pesos foram preservados como modelo final; 
 o \textit{early stopping} encerrou o treinamento após $5$ épocas consecutivas sem melhora, totalizando 
@@ -818,16 +818,16 @@ terrenos não estruturados \cite{Long2015, Maturana2017, Sgibnev2020}.
     \centering
     \includegraphics[width=\linewidth]{imagens/resultados/fcn/04_convergence.png}
     \caption{Métricas do modelo FCN.}
-    \label{fig:fcn-metrics.png}
+    \label{fig:fcn-convergencia}
 \end{figure}
 
 
 Sob a perspectiva da eficiência computacional, o modelo FCN destacou-se por apresentar 
 reduzidos tempos de inferência por quadro, superando amplamente as exigências de tempo real. Na 
-avaliação sobre o conjunto de teste estático, a latência média de 
+avaliação sobre o conjunto de teste estático (Figura~\ref{fig:fcn-tempo-teste}), a latência média de 
 inferência registrada foi de $11,25\text{ ms}$ por 
 quadro, com percentil 95 (P95) fixado em $11,28\text{ ms}$; já nos testes 
-sobre os quadros extraídos de um vídeo, o tempo médio manteve-se em $11,47\text{ ms}$ por quadro, 
+sobre os quadros extraídos de um vídeo (Figura~\ref{fig:fcn-tempo-video}), o tempo médio manteve-se em $11,47\text{ ms}$ por quadro, 
 com P95 de $12,26\text{ ms}$. Por prescindir de módulos de
 amostragem multi-escala de alta densidade computacional, 
 a estrutura puramente convolucional da FCN proporciona um 
@@ -842,14 +842,14 @@ veicular \cite{Maturana2017, 10.1145/3729420}.
     \centering
     \includegraphics[width=\linewidth]{imagens/resultados/fcn/09_tempo_inferencia_teste.png}
     \caption{Tempo de inferência do teste do modelo FCN.}
-    \label{fig:fcn-metrics2.png}
+    \label{fig:fcn-tempo-teste}
 \end{figure}
 
 \begin{figure}[t]
     \centering
     \includegraphics[width=\linewidth]{imagens/resultados/fcn/09_tempo_inferencia_video.png}
     \caption{Tempo de inferência do vídeo do modelo FCN.}
-    \label{fcn-metrics3.png}
+    \label{fig:fcn-tempo-video}
 \end{figure}
 
 
@@ -869,7 +869,7 @@ ambientes \textit{off-road} \cite{KABIR2025102644, BEYCIMEN2026113680, 10742323}
 
 A análise comparativa executada no conjunto de teste revelou a clara 
 superioridade da arquitetura DeepLabv3+ sobre o modelo FCN em todas as métricas de 
-segmentação semântica avaliadas. Evidências quantitativas demonstram que o 
+segmentação semântica avaliadas. Evidências quantitativas (Figura~\ref{fig:comparacao-metricas}) demonstram que o 
 DeepLabv3+ alcançou uma acurácia global de $98,3\%$ ($0,983$) e um mIoU de $93,3\%$ ($0,933$), 
 superando os $97,4\%$ de acurácia e $90,2\%$ de mIoU obtidos pela FCN. Na métrica crítica 
 de IoU específica da classe \textit{Trilha}, o DeepLabv3+ atingiu $88,6\%$, estabelecendo 
@@ -883,15 +883,15 @@ provê maior fidelidade geométrica na delimitação de vias não pavimentadas.
     \centering
     \includegraphics[width=\linewidth]{imagens/resultados/comparacao/avaliacao_teste.png}
     \caption{Comparação da métricas dos modelos FCN e DeepLabv3+.}
-    \label{fig:comparacao-metricas.png}
+    \label{fig:comparacao-metricas}
 \end{figure}
 
 Sob a perspectiva da eficiência computacional em inferência, a FCN registrou latências por quadro 
 ligeiramente menores, contudo ambas as redes demonstraram taxas de processamento 
 amplamente compatíveis com os requisitos de operação em tempo real. Nos testes 
-sobre os quadros extraídos de um vídeo, a FCN obteve um tempo médio de inferência de $11,47\text{ ms}$ 
+sobre os quadros extraídos de um vídeo (Figura~\ref{fig:comparacao-tempo-video}), a FCN obteve um tempo médio de inferência de $11,47\text{ ms}$ 
 por quadro, enquanto o DeepLabv3+ registrou $12,78\text{ ms}$. Na avaliação sobre o conjunto de 
-teste estático, a FCN apresentou latência média de $11,25\text{ ms}$frente a $13,59\text{ ms}$ 
+teste estático (Figura~\ref{fig:comparacao-tempo-teste}), a FCN apresentou latência média de $11,25\text{ ms}$frente a $13,59\text{ ms}$ 
 do DeepLabv3+. Embora a estrutura puramente convolucional da FCN proporcione um fluxo 
 de dados marginalmente mais veloz, o DeepLabv3+ manteve uma taxa de 
 inferência sustentada em ambos os cenários, valor que supera em mais de 
@@ -906,14 +906,14 @@ perceptiva do veículo autônomo \cite{Maturana2017, BEYCIMEN2026113680}.
     \centering
     \includegraphics[width=\linewidth]{imagens/resultados/comparacao/tempo_inferencia_teste.png}
     \caption{Comparação dos tempos de inferência no teste dos modelos.}
-    \label{fig:comparacao2.png}
+    \label{fig:comparacao-tempo-teste}
 \end{figure}
 
 \begin{figure}[t]
     \centering
     \includegraphics[width=\linewidth]{imagens/resultados/comparacao/tempo_inferencia_video.png}
     \caption{Comparação dos tempos de inferência no vídeo dos modelos.}
-    \label{fig:comparacao3.png}
+    \label{fig:comparacao-tempo-video}
 \end{figure}
 
 Com base no balanço integrado entre qualidade geométrica de segmentação e 
@@ -949,7 +949,7 @@ acionáveis para a tomada de decisão no controle de navegação \cite{Maturana2
 O arranjo da interface visual e a extração da região da trilha 
 estabeleceram a conexão direta entre o mapa denso de pixels e o 
 algoritmo de controle cinemático do veículo. Conforme apresentado na 
-Figura~\ref{fig:carla_simulation}, a exibição do sistema foi estruturada 
+Figura~\ref{fig:carla}, a exibição do sistema foi estruturada 
 em três visualizações síncronas: a cena vista por uma câmera de acompanhamento atrás do veículo, usada apenas para 
 visualização, a sobreposição sobre a imagem da câmera frontal, que destaca em vermelho a região de trilha mantida pela filtragem e em amarelo os pontos usados 
 no cálculo do esterço, e a máscara binária predita pela rede, antes de qualquer filtragem. 
@@ -967,7 +967,7 @@ pista em curvas acentuadas e aclives acentuados \cite{10742323, BEYCIMEN20261136
     \centering
     \includegraphics[width=\linewidth]{imagens/implementacao-seg-tempo-real.png} 
     \caption{Visualização da integração do DeepLabv3+ no CARLA: à esquerda, a câmera de acompanhamento posicionada atrás do veículo, usada apenas para visualização; à direita, acima, a imagem da câmera frontal com a trilha mantida pela filtragem em vermelho e os pontos usados no esterço em amarelo; à direita, abaixo, a máscara binária predita pelo modelo, antes da filtragem.} 
-    \label{fig:carla_simulation} 
+    \label{fig:carla} 
 \end{figure} 
 
 A execução bem-sucedida das rotas no mapa \texttt{Offroad\_2} validou a 
