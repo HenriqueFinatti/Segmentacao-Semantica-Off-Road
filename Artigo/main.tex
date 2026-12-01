@@ -101,7 +101,7 @@
 \renewcommand{\headrulewidth}{0.3pt} % ← ATIVA a linha (espessura ajustável)
 \setlength\headheight{1.2cm}
 \lhead{\includegraphics[width=4.97cm, height=1cm]{imagens/logoinova.png}}
-\rhead{\helvet{1º semestre/2025}}
+\rhead{\helvet{2º semestre/2026}}
 
 \fancyfoot{} % limpa rodapé
 \lfoot{
@@ -132,23 +132,22 @@
 
 \email{unifhtrebbi@fei.edu.br, unimassuena@fei.edu.br, uniftsantos@fei.edu.br}
 
-\orientador{Orientador: Pr. Dr. Isaac Jesus da Silva}
+\orientador{Orientador: Prof. Dr. Isaac Jesus da Silva}
 
 \filiacao{Departamento de Ciência da Computação / Engenharia Elétrica, Centro Universitário FEI}
 
 \email{isaacjesus@fei.edu.br}
 
 \resumo{
-  O campo da segmentação semântica tem crescido significativamente com os avanços da visão computacional, sua aplicação em ambientes 
-  \textit{off-road} é um dos grandes desafios da área devido a dificuldade de identificar caminhos
-  e diferenciar diferentes obstáculos presentes nas trilhas.
-  Diante desse cenário esse trabalho apresenta uma comparação entre os modelos de segmentação semântica
-  desenvolvidos com as arquitetura DeepLabV3+, proposta pela Google, e FCN. Ambas utilizando a ResNet152 como backbone. O modelo será
-  treinado com diversos \textit{datasets} encontrados em artigos recentes na área da segmentação semântica aplicada em ambientes \textit{off-road}.
-  O objetivo deste trabalho é desenvolver, treinar, comparar os modelos e utilizar o CARLA, um simulador gráfico de direção,
-  para testar o desempenho dos modelos desenvolvidos. Pretendemos aplicar o modelo na segmentação de imagens
-  e vídeos de competições Baja realizadas pela equipe da FEI. Com o resultado da comparação, escolheremos o modelo com melhor desempenho e o aplicaremos para conduzir
-  um veículo de maneira autônoma no CARLA.  
+  O campo da segmentação semântica tem crescido significativamente com os avanços da visão computacional, e sua aplicação em ambientes 
+  \textit{off-road} é um dos grandes desafios da área devido à dificuldade de identificar caminhos
+  e diferenciar os obstáculos presentes nas trilhas.
+  Diante desse cenário, este trabalho apresenta uma comparação entre modelos de segmentação semântica binária de trilhas
+  desenvolvidos com as arquiteturas DeepLabv3+ e FCN, ambas com a ResNet-152 como \textit{backbone}. Os modelos foram
+  treinados com a combinação de três \textit{datasets} da literatura, Freiburg Forest, Synthetic Offroad e CaSSeD, e comparados quanto à
+  qualidade da segmentação e ao tempo de inferência, inclusive em vídeo de um treino da equipe Baja da FEI. O modelo de melhor desempenho,
+  o DeepLabv3+, foi então integrado ao simulador CARLA, em que a máscara predita guia um controlador Pure Pursuit na condução autônoma
+  de um veículo por uma trilha \textit{off-road}, em malha fechada.
 }
 
 \keyword{Segmentação Semântica, Navegação Autônoma, Off-Road, DeepLabV3+, FCN, CARLA}
@@ -213,9 +212,9 @@ em ambientes \textit{off-road} \cite{10742323, Maturana2017}. Para alcançar ess
 o trabalho propõe-se a treinar os modelos DeepLabv3+ e FCN, ambos com \textit{backbone} ResNet-152, sobre a combinação 
 dos \textit{datasets} reais \textit{Freiburg Forest} e \textit{CaSSeD} com o \textit{dataset} sintético \textit{Synthetic Offroad}, 
 ampliando a diversidade estatística dos dados de treinamento \cite{Sgibnev2020, s19112577}. 
-Adicionalmente, buscaremos comparar quantitativamente o desempenho do DeepLab com o modelo FCN e linkando esses 
-objetivos à aplicação prática, visamos garantir que a saída da segmentação possa ser 
-integrada a um loop de controle em malha fechada, permitindo a navegação autônoma realística \cite{10.1145/3729420, BEYCIMEN2026113680}.
+Adicionalmente, o desempenho do DeepLabv3+ é comparado quantitativamente com o da FCN e, para conectar esses 
+objetivos à aplicação prática, a saída da segmentação é integrada a um laço de controle em malha fechada, 
+permitindo a navegação autônoma em simulação \cite{10.1145/3729420, BEYCIMEN2026113680}.
 A Figura~\ref{fig:introducao} ilustra a tarefa: a partir de uma imagem de entrada, o DeepLabv3+ prediz a máscara binária da trilha, que pode ser sobreposta à cena para indicar a região navegável.
 
 A abordagem metodológica fundamenta-se na estratégia \textit{sim-to-real}, combinando 
@@ -224,21 +223,20 @@ florestais reais \cite{s26061944, Sgibnev2020, KABIR2025102644}. O fluxo de trab
 inicia-se com o pré-processamento das imagens dos três \textit{datasets}, cujas anotações são convertidas em máscaras binárias de trilha e fundo, 
 seguido pela configuração da ResNet como \textit{backbone} para extração de 
 características profundas \cite{s19112577, Sgibnev2020, LATEEF2019321}. A validação 
-será executada através de testes rigorosos no simulador CARLA, onde conseguiremos 
-submeter o modelo a variações climáticas controladas e extrair métricas de 
-precisão absoluta \cite{10.1145/3729420, BEYCIMEN2026113680}. Consequentemente, 
+é executada em malha fechada no simulador CARLA, em que a segmentação produzida a cada quadro conduz o 
+veículo por uma trilha \textit{off-road} \cite{10.1145/3729420, BEYCIMEN2026113680}. Consequentemente, 
 essa diversificação de fontes de dados e ferramentas de simulação assegura que o sistema de 
 percepção seja resiliente aos "casos de borda" e sombras projetadas, garantindo a confiabilidade 
 tática em trilhas não estruturadas \cite{KABIR2025102644, s19112577}.
 
 O presente artigo está organizado de forma a prover uma compreensão progressiva do desenvolvimento 
-tecnológico e dos resultados alcançados. O Capítulo 2 detalha a revisão bibliográfica, 
-explorando o estado da arte em CNNs, segmentação semântica e os modelos específicos 
-utilizados \cite{LATEEF2019321, GARCIAGARCIA201841}. O Capítulo 3 descreve a metodologia 
-detalhada, incluindo a fusão de \textit{datasets} e o treinamento 
-via \textit{Transfer Learning} \cite{s19112577, Sgibnev2020}. No Capítulo 4, apresentam-se o 
-desenvolvimento experimental e a análise de desempenho do
-modelo DeepLab\cite{BEYCIMEN2026113680, Maturana2017}.
+tecnológico e dos resultados alcançados. A Seção~\ref{sec:revisao} detalha a revisão bibliográfica, 
+explorando o estado da arte em CNNs, segmentação semântica, os modelos utilizados e o simulador CARLA 
+\cite{LATEEF2019321, GARCIAGARCIA201841}. A Seção~\ref{sec:metodologia} descreve a metodologia, incluindo a 
+preparação e a fusão dos \textit{datasets}, o treinamento via \textit{Transfer Learning} e a integração 
+com o CARLA \cite{s19112577, Sgibnev2020}. Na Seção~\ref{sec:resultados}, apresentam-se a análise de 
+desempenho da FCN e do DeepLabv3+ e a validação do DeepLabv3+ em malha fechada no CARLA 
+\cite{BEYCIMEN2026113680, Maturana2017}.
 
 \begin{figure}[t]
     \centering
@@ -249,7 +247,7 @@ modelo DeepLab\cite{BEYCIMEN2026113680, Maturana2017}.
 
 \FloatBarrier
 
-\section{Revisão Bibliográfica}
+\section{Revisão Bibliográfica}\label{sec:revisao}
 
 \subsection{Segmentação Semântica}
 
@@ -284,10 +282,9 @@ Para o objetivo de segmentar caminhos \textit{off-road}, a segmentação semânt
 obstáculos naturais complexos, como vegetação alta ou poças de lama \cite{10742323, Maturana2017}. Em ambientes onde não existem 
 marcações de faixa ou estradas
 pavimentadas, o sistema deve classificar texturas irregulares que possuem propriedades de
-trafegabilidade distintas \cite{9636033, 9551643}. Utilizaremos esta técnica para isolar a região de interesse e fornecer ao 
-planejador de rotas
-um mapa de custo baseado na classe de terreno identificada \cite{9551643, Maturana2017}. Dessa forma, a precisão 
-pixel a pixel garantirá que o veículo identifique o
+trafegabilidade distintas \cite{9636033, 9551643}. Neste trabalho, essa técnica é utilizada para isolar a região de interesse, a trilha, e fornecer ao 
+controle do veículo a região navegável \cite{9551643, Maturana2017}. Dessa forma, a precisão 
+pixel a pixel permite que o veículo identifique o
 caminho seguro mesmo em cenários de alta complexidade topográfica e visual.
 
 Além do processamento pixel a pixel, a arquitetura fundamental da segmentação semântica moderna baseia-se em estruturas do tipo 
@@ -344,14 +341,14 @@ tradicionais \cite{10.1145/3729420, s26061944}. Este progresso
 tecnológico assegura que as máquinas possam lidar com uma variedade de tarefas de percepção e decisão com desempenho próximo ou
 superior ao humano.
 
-No contexto de navegação \textit{off-road}, utilizaremos o \textit{Deep Learning} para gerenciar a incerteza e a variabilidade dos
+No contexto de navegação \textit{off-road}, o \textit{Deep Learning} é utilizado para gerenciar a incerteza e a variabilidade dos
 terrenos naturais \cite{10742323, s26061944}. Ambientes rurais apresentam padrões visuais que mudam drasticamente 
 com as estações e o clima, exigindo a
 robustez que apenas redes neurais profundas treinadas em \textit{datasets} diversos podem oferecer \cite{KABIR2025102644, 10742323}. Nosso 
-objetivo será aplicar o \textit{Deep Learning}
+objetivo é aplicar o \textit{Deep Learning}
 para realizar a extração automática de características de trafegabilidade a partir de imagens de vídeo em 
 tempo real \cite{10742323, Sehar2022}. Assim, o modelo
-será capaz de aprender a reconhecer o "conceito" de um caminho navegável através de milhares de exemplos, garantindo uma direção segura
+aprende a reconhecer o "conceito" de um caminho navegável a partir de milhares de exemplos, contribuindo para uma direção segura
 em terrenos imprevisíveis.
 
 \subsection{Redes Neurais Convolucionais}
@@ -386,13 +383,13 @@ continuidade temporal em sequências de vídeo \cite{LATEEF2019321, Sehar2022}. 
 permite que as CNNs modernas operem de forma rápida e precisa em
 dispositivos móveis e robôs.
 
-Em nosso projeto, as CNNs atuarão como o motor de extração de características (Figura~\ref{fig:cnn}) para identificar padrões de terreno \textit{off-road},
-como a densidade da vegetação ou a irregularidade do solo \cite{Maturana2017, 10742323}. Utilizaremos a arquitetura ResNet 
+Em nosso projeto, as CNNs atuam como o motor de extração de características (Figura~\ref{fig:cnn}) para identificar padrões de terreno \textit{off-road},
+como a densidade da vegetação ou a irregularidade do solo \cite{Maturana2017, 10742323}. Utiliza-se a arquitetura ResNet 
 como base para
 nossos modelos de segmentação, aproveitando sua capacidade de manter resoluções espaciais ricas através de suas conexões 
 residuais \cite{Sgibnev2020, 10742323}. A
-capacidade das CNNs de aprender representações visuais robustas será fundamental para distinguir entre uma trilha de terra batida e uma
-área de lama instável \cite{9551643, s26061944}. Linkando as camadas convolucionais ao nosso objetivo, conseguiremos mapear o 
+capacidade das CNNs de aprender representações visuais robustas é fundamental para distinguir a trilha do terreno
+ao redor \cite{9551643, s26061944}. Assim, as camadas convolucionais mapeiam o 
 ambiente visual em representações
 matemáticas prontas para a tomada de decisão do veículo.
 
@@ -423,16 +420,16 @@ pixel a pixel, servindo como base para arquiteturas de percepção em sistemas d
 autônoma \cite{10742323, Sgibnev2020, LATEEF2019321}. Assim, a robustez da ResNet consolida-se como o motor de percepção indispensável para transformar dados visuais 
 brutos em representações matemáticas discriminativas.
 
-Em nossa metodologia de segmentação \textit{off-road}, utilizaremos a ResNet como o codificador para capturar as texturas e padrões 
+Em nossa metodologia de segmentação \textit{off-road}, a ResNet é utilizada como o codificador para capturar as texturas e padrões 
 irregulares do terreno \cite{10742323, BEYCIMEN2026113680, Sgibnev2020}. A escolha justifica-se pela alta retenção de detalhes 
 permitida por suas conexões de salto, o que é vital para distinguir trilhas de terra de vegetação visualmente similar em 
 florestas densas \cite{10742323, Sgibnev2020, Maturana2017}. Através da extração de características em múltiplos 
-níveis, o modelo conseguirá lidar com a variabilidade de iluminação e as sombras projetadas por árvores, 
+níveis, o modelo consegue lidar com a variabilidade de iluminação e as sombras projetadas por árvores, 
 desafios típicos do \textit{dataset} \textit{Freiburg Forest} \cite{Sgibnev2020, KABIR2025102644, LATEEF2019321}. Linkando essa 
-arquitetura ao nosso objetivo, a ResNet garantirá que o sistema de percepção possua a granularidade necessária 
+arquitetura ao nosso objetivo, a ResNet garante que o sistema de percepção possua a granularidade necessária 
 para gerar mapas de trafegabilidade confiáveis.
 
-Para a implementação com o modelo \textit{Fully Convolutional Network}, a ResNet será submetida ao processo 
+Para a implementação com o modelo \textit{Fully Convolutional Network}, a ResNet é submetida ao processo 
 de convolucionalização, substituindo suas camadas totalmente conectadas por camadas convolucionais para produzir mapas 
 espaciais de predição \cite{10742323, LATEEF2019321, Maturana2017}. Esta integração permite que a rede aceite 
 entradas de qualquer tamanho e utilize as informações semânticas extraídas pelas camadas profundas da 
@@ -442,13 +439,13 @@ comparados às versões baseadas em VGG, preservando melhor a estrutura global d
 Dessa maneira, a fusão entre FCN e ResNet provê uma inferência ágil e precisa, ideal para a reação rápida exigida por 
 um veículo robótico em movimento.
 
-Finalmente, a integração da ResNet com o modelo DeepLabv3 será fundamental para capturar contextos multi-escala em 
+Finalmente, a integração da ResNet com o modelo DeepLabv3 é fundamental para capturar contextos multi-escala em 
 cenários onde a estrada se estende até o horizonte \cite{Sgibnev2020, BEYCIMEN2026113680, LATEEF2019321}. O DeepLabv3 utiliza a 
 ResNet para alimentar o módulo ASPP, permitindo que o sistema identifique tanto 
 pequenos obstáculos próximos quanto grandes áreas de solo distante simultaneamente \cite{Sgibnev2020, BEYCIMEN2026113680, LATEEF2019321}. 
 Resultados experimentais em ambientes \textit{off-road} indicam que o uso de pesos pré-treinados da ResNet em dados simulados e 
 urbanos aumenta significativamente a acurácia final em trilhas reais \cite{Sgibnev2020, BEYCIMEN2026113680, LATEEF2019321}. 
-Consequentemente, a sinergia entre o refinamento espacial do DeepLab e a robustez da ResNet garantirá que o 
+Consequentemente, a sinergia entre o refinamento espacial do DeepLab e a robustez da ResNet contribui para que o 
 veículo autônomo navegue com segurança, minimizando ambiguidades sistemáticas em ambientes não estruturados.
 
 \subsection{FCN}
@@ -483,13 +480,13 @@ significativamente mais rápida, permitindo tempos de inferência em frações d
 um pré-requisito para sistemas de direção autônoma em tempo real \cite{Long2015, Maturana2017, 10742323}. Consequentemente, a 
 eficiência da FCN torna-a uma escolha robusta para a segmentação de terrenos dinâmicos onde o tempo de reação do ATV é limitado.
 
-No contexto da nossa metodologia de segmentação \textit{off-road}, a FCN servirá como o \textit{baseline} de desempenho para validar a 
+No contexto da nossa metodologia de segmentação \textit{off-road}, a FCN serve como o \textit{baseline} de desempenho para validar a 
 detecção do caminho navegável na combinação dos \textit{datasets} \textit{Freiburg Forest} \cite{valada2016}, \textit{Synthetic Offroad} \cite{malek2024} e \textit{CaSSeD} \cite{dabbiru2025}.
 Resultados na literatura apontam que a FCN-8s alcançou mIoU de 77,46\% no \textit{dataset} \textit{Freiburg Forest}, demonstrando 
-sua competência em ambientes florestais sob condições de iluminação desafiadoras \cite{LATEEF2019321}. Utilizaremos este 
-modelo para comparar sua agilidade e precisão em relação ao DeepLabv3+, identificando qual arquitetura oferece o melhor 
+sua competência em ambientes florestais sob condições de iluminação desafiadoras \cite{LATEEF2019321}. Neste trabalho, esse 
+modelo é utilizado para comparar sua agilidade e precisão em relação ao DeepLabv3+, identificando qual arquitetura oferece o melhor 
 equilíbrio para a navegação em trilhas não estruturadas \cite{Sgibnev2020, Maturana2017}. Dessa forma, a aplicação 
-da FCN em nossa pesquisa garantirá uma base comparativa sólida, assegurando que o sistema de percepção seja 
+da FCN em nossa pesquisa fornece uma base comparativa sólida, assegurando que o sistema de percepção seja 
 testado contra os padrões mais influentes da área.
 
 \begin{figure}[t]
@@ -516,12 +513,12 @@ utilizado em benchmarks de direção autônoma
 de ponta, como o Cityscapes, onde o desempenho em limites de objetos é crítico para a segurança \cite{LATEEF2019321}. Sua capacidade de lidar com
 informações multi-escala tornou-o uma ferramenta essencial para a pesquisa em IA visual.
 
-No projeto de segmentação \textit{off-road}, o DeepLabv3+ será empregado para lidar com o desafio das diferentes escalas de obstáculos e
-caminhos \cite{Sgibnev2020, BEYCIMEN2026113680}. A convolução nos permitirá extrair características de
+No projeto de segmentação \textit{off-road}, o DeepLabv3+ é empregado para lidar com o desafio das diferentes escalas de obstáculos e
+caminhos \cite{Sgibnev2020, BEYCIMEN2026113680}. A convolução dilatada permite extrair características de
 vegetação e solo com maior precisão estrutural, o que é vital quando o caminho se mistura visualmente com o ambiente
-ao redor \cite{LATEEF2019321, s19112577}. Utilizaremos o ASPP para garantir que o veículo compreenda a continuidade da 
+ao redor \cite{LATEEF2019321, s19112577}. O ASPP é utilizado para que o modelo capture a continuidade da 
 estrada \textit{off-road} mesmo quando ela se
-estende até o horizonte de forma irregular \cite{Sgibnev2020, LATEEF2019321}. Consequentemente, o DeepLabv3+ fornecerá a 
+estende até o horizonte de forma irregular \cite{Sgibnev2020, LATEEF2019321}. Consequentemente, o DeepLabv3+ fornece a 
 robustez necessária para segmentar trilhas
 complexas onde modelos tradicionais poderiam falhar por falta de contexto global.
 
@@ -612,7 +609,7 @@ semântica em testes reais, mitigando a escassez de dados anotados manualmente e
 virtuais de simulação fundamentam-se como recursos críticos para garantir que modelos de \textit{Deep Learning}, como o DeepLabv3, alcancem a 
 generalização necessária para operar com segurança em caminhos não estruturados\cite{Sgibnev2020}.
 
-\section{Metodologia}
+\section{Metodologia}\label{sec:metodologia}
 
 A etapa inicial da nossa pesquisa fundamenta-se na formulação da percepção de terreno como uma tarefa de \textbf{segmentação semântica binária}, 
 utilizando a combinação estratégica dos \textit{datasets} \textit{Freiburg Forest} \cite{valada2016}, \textit{Synthetic Offroad} \cite{malek2024} e \textit{CaSSeD} \cite{dabbiru2025} para o treinamento em ambientes de vegetação 
@@ -654,7 +651,7 @@ restringem-se aos seus ramos. Nessa resolução, as taxas $12$ e $18$ ultrapassa
 ramos atuam predominantemente sobre o próprio pixel central. 
 Embora a FCN apresente um tempo de processamento ligeiramente menor, o mecanismo de amostragem multi-escala do DeepLabv3+ é indispensável para distinguir trilhas 
 estreitas ao horizonte de áreas de grama visualmente similares em primeiro plano \cite{LATEEF2019321, BEYCIMEN2026113680}. 
-Portanto, essa comparação quantitativa permitirá fundamentar cientificamente o equilíbrio ideal entre velocidade de inferência e acurácia de borda para a 
+Portanto, essa comparação quantitativa permite fundamentar cientificamente o equilíbrio ideal entre velocidade de inferência e acurácia de borda para a 
 condução autônoma \cite{GARCIAGARCIA201841, BEYCIMEN2026113680}. 
 
 Para contornar a limitação de amostras anotadas e acelerar a convergência do aprendizado, adotamos a técnica de Transfer Learning utilizando como extrator 
@@ -678,12 +675,12 @@ os mesmos hiperparâmetros.
 Um ponto crucial da nossa metodologia é a comparação de desempenho entre o DeepLabv3+ e o modelo FCN. 
 Enquanto o FCN é considerado o precursor da segmentação moderna por converter redes de classificação em predição densa pixel a pixel, 
 ele apresenta limitações em capturar informações de contexto global de forma invariante \cite{GARCIAGARCIA201841}. Em contrapartida, o DeepLab foi projetado 
-para superar essas falhas por meio da agregação de contexto em múltiplas escalas pelo módulo ASPP e do refinamento espacial realizado pelo decodificador \cite{LATEEF2019321, GARCIAGARCIA201841}. Analisaremos métricas como o 
+para superar essas falhas por meio da agregação de contexto em múltiplas escalas pelo módulo ASPP e do refinamento espacial realizado pelo decodificador \cite{LATEEF2019321, GARCIAGARCIA201841}. São analisadas métricas como o 
 tempo de inferência e a acurácia, visto que modelos FCN tendem a ser mais rápidos, porém menos precisos em bordas complexas se 
-comparados ao DeepLabv3+ \cite{Maturana2017, Long2015}. Essa análise comparativa permitirá justificar a escolha do modelo mais adequado para o equilíbrio entre 
+comparados ao DeepLabv3+ \cite{Maturana2017, Long2015}. Essa análise comparativa permite justificar a escolha do modelo mais adequado para o equilíbrio entre 
 segurança e velocidade de processamento \cite{GARCIAGARCIA201841, BEYCIMEN2026113680}.
 
-A análise quantitativa dos resultados será pautada na métrica de mIoU. 
+A análise quantitativa dos resultados é pautada na métrica de mIoU. 
 As métricas são calculadas a partir da matriz de confusão acumulada sobre todos os pixels do conjunto avaliado, 
 tomando a trilha como classe positiva, e são as mesmas na validação e no teste. A acurácia corresponde à fração de 
 pixels classificados corretamente, $(TP + TN)/(TP + TN + FP + FN)$. O IoU de cada classe é a razão entre a interseção 
@@ -694,7 +691,7 @@ O tempo de inferência é medido quadro a quadro, com lote unitário e após cin
 sincronizando a GPU antes e depois de cada medição; o tempo considera apenas a propagação direta e a seleção da classe 
 de cada pixel, excluindo a leitura e o pré-processamento das imagens. Esta abordagem 
 rigorosa de métricas permite identificar onde o modelo apresenta confusão sistemática entre classes visualmente ambíguas \cite{s26061944}. 
-Portanto, a avaliação detalhada fornecerá os dados necessários para refinamentos futuros na arquitetura ou no processo de 
+Portanto, a avaliação detalhada fornece os dados necessários para refinamentos futuros na arquitetura ou no processo de 
 aumento de dados \cite{10742323, s26061944}.
 
 A validação em ambiente simulado e em malha fechada é executada no simulador CARLA (versão 0.9.6) \cite{dosovitskiy2017carla}, fundamental para validar a robustez do 
@@ -733,13 +730,13 @@ Por fim, a metodologia contempla a avaliação da viabilidade de processamento e
 A implementação de modelos de segmentação em cenários reais exige que o tempo de inferência por frame seja baixo o suficiente para 
 acompanhar a velocidade do veículo, muitas vezes requerendo hardware especializado como GPUs embarcadas \cite{10742323, Maturana2017}. Embora o DeepLabv3+ seja 
 ligeiramente mais lento que arquiteturas simplificadas, sua robustez em condições de iluminação desafiadoras justifica o custo 
-computacional em prol da segurança \cite{10742323, Maturana2017}. Monitoraremos o desempenho temporal de ambos os modelos para garantir que a percepção 
+computacional em prol da segurança \cite{10742323, Maturana2017}. O desempenho temporal de ambos os modelos é monitorado para verificar se a percepção 
 do ambiente ocorra em uma frequência compatível com os loops de controle de direção \cite{BEYCIMEN2026113680, Maturana2017}. Dessa forma, a metodologia 
 assegura que o sistema não apenas "enxergue" o caminho, mas o faça com a agilidade necessária para evitar acidentes em trilhas \textit{off-road} \cite{10742323, s26061944}.
 
 \FloatBarrier
 
-\section{Resultados}
+\section{Resultados}\label{sec:resultados}
 
 A análise do processo de convergência do modelo DeepLabv3+ demonstra a eficácia do treinamento 
 e a rápida estabilização dos parâmetros da rede para a identificação de trilhas \textit{off-road}. 

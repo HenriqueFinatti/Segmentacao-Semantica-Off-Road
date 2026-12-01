@@ -175,25 +175,29 @@ Números de linha referem-se à versão original do `main.tex` e ficaram defasad
 
 ## Estrutura e cabeçalho
 
-- [ ] **32. Cabeçalho e identificação**
+- [x] **32. Cabeçalho e identificação** → corrigido ("2º semestre/2026" e "Prof. Dr.").
   - Texto (l. 104): "1º semestre/2025".
   - Texto (l. 135): "Orientador: Pr. Dr. Isaac Jesus da Silva".
 
-- [ ] **33. Organização do artigo descrita como capítulos com numeração arábica**
+- [x] **33. Organização do artigo descrita como capítulos com numeração arábica** → corrigido (seções com `\label` e `\ref`).
   - Texto (l. 233–240): "O Capítulo 2 [...] O Capítulo 3 [...] No Capítulo 4"; seções do documento são I–IV romanas (l. 56) e a seção IV também cobre a integração no CARLA (l. 889).
 
-- [ ] **34. Tempo verbal de projeto em trabalho concluído**
+- [x] **34. Tempo verbal de projeto em trabalho concluído** → corrigido (resumo reescrito; hipóteses da introdução mantidas no futuro).
   - Texto (l. 146–151): "O modelo será treinado", "Pretendemos aplicar", "escolheremos o modelo".
   - Texto (l. 226, 286, 344, 387, 423, 485, 514, 517, 649, 653, 655, 688): "será executada", "Utilizaremos", "Analisaremos", "calcularemos", "Monitoraremos".
   - Código: modelos treinados e integrados (`results/configuracoes/`, `modules/driving/`).
 
+- [ ] **36. Artigo sem seção de Conclusão** (fazer depois do TODO)
+  - `main.tex`: seções I–IV (Introdução, Revisão Bibliográfica, Metodologia, Resultados) seguidas direto de "Referências".
+  - Incluir achados principais, limitações (ex.: taxas 12 e 18 do ASPP a 1/32, item 10) e trabalhos futuros; ao criar, citar a nova seção no parágrafo de organização (item 33).
+
 ## Gramática e tipografia (item único)
 
 - [ ] **35. Erros gramaticais, ortográficos e tipográficos**
-  - l. 143: "devido a dificuldade" (crase).
-  - l. 146: "com as arquitetura DeepLabV3+".
+  - [x] l. 143: "devido a dificuldade" (crase). → corrigido no item 34.
+  - [x] l. 146: "com as arquitetura DeepLabV3+". → corrigido no item 34.
   - l. 215, 392, 428, 556: "linkando" (anglicismo).
-  - l. 240: "DeepLab\cite{...}" e l. 608: "estruturados\cite{...}" (sem espaço antes da citação).
+  - l. 240: "DeepLab\cite{...}" (corrigido no item 33) e l. 608: "estruturados\cite{...}" (sem espaço antes da citação).
   - l. 334: "transferênca".
   - l. 571: "Atualmente, o é amplamente utilizado" (palavra faltando).
   - l. 636: "IMAGENET1K\\\_V1" (`\\` gera quebra de linha).
