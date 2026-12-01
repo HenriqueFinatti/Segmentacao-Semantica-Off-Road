@@ -115,7 +115,7 @@ Números de linha referem-se à versão original do `main.tex` e ficaram defasad
   - Código: `modules/driving/steering.py` l. 13–22 (distâncias a partir da câmera, que fica 2 m à frente do centro do carro), l. 88 (`x = distance + CAMERA_FORWARD`), l. 57–60 (y = deslocamento do centro da trilha em relação ao eixo da câmera), l. 93 (esterço = média das três linhas).
   - Código: `modules/driving/steering.py` l. 9–11, 33–34 (quadro recortado nas linhas 92–508 antes da inferência; não citado no texto).
 
-- [ ] **21. Faixa de velocidade e frenagem em curvas**
+- [x] **21. Faixa de velocidade e frenagem em curvas** → corrigido no texto (4–8 m/s, configuração do README); Figura 7 segue no item 25.
   - Texto (l. 674–675): "velocidade é regulada entre 1,0 e 2,0 m/s com frenagem automática em curvas acentuadas".
   - Texto (l. 917): "mantendo a velocidade entre 1,0 e 2,0 m/s".
   - Código: `modules/driving/controller.py` l. 9–12, 37–38 (frenagem em curva só acima de 5,0 m/s, inalcançável com máximo 2,0 m/s).

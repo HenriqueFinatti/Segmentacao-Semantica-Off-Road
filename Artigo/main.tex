@@ -719,7 +719,8 @@ $\delta = \frac{\kappa}{0,267}$, em que $0,267\text{ m}^{-1}$ é a curvatura des
 esterço do CARLA; o esterço aplicado é a média das linhas em que a trilha foi encontrada, limitado a $[-1, 1]$. Quando 
 a trilha não é detectada, mantém-se o último esterço válido e, após $10$ quadros consecutivos ($1\text{ s}$) sem 
 detecção, o veículo é freado. A velocidade 
-é regulada entre $1,0$ e $2,0\text{ m/s}$ com frenagem automática em curvas acentuadas.
+é regulada entre $4$ e $8\text{ m/s}$ (cerca de $14$ a $29\text{ km/h}$) e, em curvas, o veículo é 
+freado proporcionalmente ao esterço sempre que $|\delta| > 0,1$ e a velocidade excede $5\text{ m/s}$.
 
 \begin{figure}[t]
     \centering
@@ -956,7 +957,7 @@ A partir da projeção da região conectada da trilha em três linhas de referê
 e $9\text{ m}$ à frente da câmera), determinou-se o deslocamento lateral $y$ do centro da 
 trilha em relação ao eixo da câmera, alimentando o algoritmo \textbf{Pure Pursuit} para o 
 cálculo contínuo da curvatura $\kappa$ e do comando de esterço $\delta = \frac{\kappa}{0,267}$, 
-mantendo a velocidade entre $1,0\text{ e } 2,0\text{ m/s}$. Consequentemente, 
+mantendo a velocidade entre $4\text{ e } 8\text{ m/s}$. Consequentemente, 
 a pipeline demonstrou que as máscaras geradas 
 pelo DeepLabv3+ fornecem precisão espacial suficiente 
 para estabilizar o vetor de esterço e prevenir saídas de 
