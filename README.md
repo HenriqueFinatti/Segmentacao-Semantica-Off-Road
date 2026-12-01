@@ -43,3 +43,9 @@ cd ~/Downloads/CARLA_0.9.6-dirty && sh CarlaUE4.sh -opengl -windowed -ResX=640 -
 ```
 sudo docker run --rm --net host -v "$PWD:/app:ro" -v "$HOME/Downloads/CARLA_0.9.6-dirty/PythonAPI/carla/dist:/carla/dist:ro" seg-carla-client
 ```
+## Como Compilar o Artigo
+```
+cd docs/artigo
+
+latexmk -pdf main.tex
+```
