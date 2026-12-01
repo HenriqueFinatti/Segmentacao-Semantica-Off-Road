@@ -140,7 +140,7 @@ Números de linha referem-se à versão original do `main.tex` e ficaram defasad
 - [x] **25. Figura 7 (fluxograma) com as mesmas divergências do texto** → redesenhada (`imagens/metodologia-fluxograma.png`).
   - Arquivo: `Artigo/imagens/Metodologia_fluxograma.png` — "trilha = 255" (ver item 5); "Recall e F1-score por classe" (item 13); "Mountain 2" (item 18); "Filtro < 200 px" (item 19); "Centro a 5, 7 e 9 m" (item 20); "v: 1,0–2,0 m/s" (item 21).
 
-- [ ] **26. Figura do CARLA: painel esquerdo não é a câmera frontal**
+- [x] **26. Figura do CARLA: painel esquerdo não é a câmera frontal** → legenda e texto corrigidos (painéis descritos por posição).
   - Texto (l. 926): legenda "(a) Imagem RGB da câmera frontal, (b) Sobreposição semântica e (c) Máscara binária".
   - Texto (l. 909–910): "a cena RGB original capturada pelo simulador".
   - Arquivo: `Artigo/imagens/implementacao-seg-tempo-real.png` — painel esquerdo rotulado "CARLA" (visão de trás do carro); painéis sem marcação (a), (b), (c); rótulo "Mascara do modelo" sem acento.
@@ -155,7 +155,7 @@ Números de linha referem-se à versão original do `main.tex` e ficaram defasad
   - Figuras 3, 4, 5, 6 e 8–16 não são citadas no texto.
   - Texto (l. 218, 263): "Figura 1", "Figura 2" escritos à mão (sem `\ref`).
   - Texto (l. 666): "na imagem 7" (sem `\ref`, "imagem" em vez de "Figura").
-  - Texto (l. 908): "Conforme apresentado na Figura, a exibição" — número ausente (PDF p. 12).
+  - [x] Texto (l. 908): "Conforme apresentado na Figura, a exibição" — número ausente (PDF p. 12). → corrigido no item 26.
   - Labels com extensão de arquivo e espaço: l. 246 `fig:introducao-image.png`, l. 494 `fig:FCN example.png`, l. 806 `fcn-metrics3.png` (sem prefixo `fig:`).
 
 ## Referências
@@ -242,3 +242,7 @@ Números de linha referem-se à versão original do `main.tex` e ficaram defasad
   - Separar: 1 imagem RGB de entrada (do conjunto de teste, de preferência real: Freiburg Forest ou CaSSeD), a máscara predita pelo DeepLabv3+ final para essa imagem e a sobreposição baixada pela interface (trilha em vermelho).
   - Usar uma imagem diferente das escolhidas para a figura dos datasets (item 1).
   - Ajustar a legenda ("Fluxo principal da segmentação semântica com DeepLabv3+") ao conteúdo novo.
+
+- [ ] **(Opcional) Rótulo sem acento na figura do CARLA (item 26)**
+  - `modules/driving/recorder.py` (`build_comparison`): rótulo "Mascara do modelo" sai sem acento (OpenCV não desenha acentos).
+  - Antes de gravar a execução final, trocar por um rótulo sem acentos (ex.: "Resultado do modelo") e substituir `imagens/implementacao-seg-tempo-real.png` por um quadro da nova execução.

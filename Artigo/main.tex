@@ -949,9 +949,9 @@ acionáveis para a tomada de decisão no controle de navegação \cite{Maturana2
 O arranjo da interface visual e a extração da região da trilha 
 estabeleceram a conexão direta entre o mapa denso de pixels e o 
 algoritmo de controle cinemático do veículo. Conforme apresentado na 
-Figura, a exibição do sistema foi estruturada 
-em três visualizações síncronas: a cena RGB original 
-capturada pelo simulador, a sobreposição, que destaca em vermelho a região de trilha mantida pela filtragem e em amarelo os pontos usados 
+Figura~\ref{fig:carla_simulation}, a exibição do sistema foi estruturada 
+em três visualizações síncronas: a cena vista por uma câmera de acompanhamento atrás do veículo, usada apenas para 
+visualização, a sobreposição sobre a imagem da câmera frontal, que destaca em vermelho a região de trilha mantida pela filtragem e em amarelo os pontos usados 
 no cálculo do esterço, e a máscara binária predita pela rede, antes de qualquer filtragem. 
 A partir da projeção da região conectada da trilha em três linhas de referência ($5\text{ m}, 7\text{ m}$ 
 e $9\text{ m}$ à frente da câmera), determinou-se o deslocamento lateral $y$ do centro da 
@@ -964,8 +964,9 @@ para estabilizar o vetor de esterço e prevenir saídas de
 pista em curvas acentuadas e aclives acentuados \cite{10742323, BEYCIMEN2026113680}. 
 
 \begin{figure}[t]
+    \centering
     \includegraphics[width=\linewidth]{imagens/implementacao-seg-tempo-real.png} 
-    \caption{Visualização da integração do DeepLabv3+ no CARLA: (a) Imagem RGB da câmera frontal, (b) Sobreposição semântica e (c) Máscara binária inferida em tempo real.} 
+    \caption{Visualização da integração do DeepLabv3+ no CARLA: à esquerda, a câmera de acompanhamento posicionada atrás do veículo, usada apenas para visualização; à direita, acima, a imagem da câmera frontal com a trilha mantida pela filtragem em vermelho e os pontos usados no esterço em amarelo; à direita, abaixo, a máscara binária predita pelo modelo, antes da filtragem.} 
     \label{fig:carla_simulation} 
 \end{figure} 
 
