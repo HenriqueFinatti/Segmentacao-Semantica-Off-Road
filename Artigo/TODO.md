@@ -62,32 +62,32 @@ Números de linha referem-se à versão original do `main.tex` e ficaram defasad
   - Texto (l. 638): mapa "a 1/32 da resolução original (16 × 16 pixels)".
   - Código: `modules/models/deeplabv3.py` l. 10–12 (`resnet152` padrão, sem `replace_stride_with_dilation`), l. 47–58 (dilatações 6/12/18 aplicadas sobre mapa 16×16), l. 33 (ASPP 1/32 → 1/4).
 
-- [ ] **11. Mecanismos de atenção atribuídos ao DeepLab**
+- [x] **11. Mecanismos de atenção atribuídos ao DeepLab** → corrigido.
   - Texto (l. 647–648): "o DeepLab foi projetado para superar essas falhas através de refinamentos espaciais e mecanismos de atenção multi-escala".
   - Código: `modules/models/deeplabv3.py` (nenhum módulo de atenção; ASPP + decodificador).
 
 ## Métricas e avaliação
 
-- [ ] **12. Definição de acurácia diferente da implementada**
+- [x] **12. Definição de acurácia diferente da implementada** → corrigido.
   - Texto (l. 654–655): "A acurácia da segmentação é definida pela razão entre a área corretamente segmentada e a verdade fundamental".
   - Código: `modules/metrics/segmentation_metrics.py` l. 47 (`(tp + tn) / (tp + fp + fn + tn)`, acurácia de pixels sobre a imagem inteira).
 
-- [ ] **13. Recall e F1 "para cada classe"; Precisão e IoU por classe não anunciados**
+- [x] **13. Recall e F1 "para cada classe"; Precisão e IoU por classe não anunciados** → corrigido.
   - Texto (l. 655): "calcularemos o Recall e o F1-score para cada classe".
   - Texto (l. 833): resultados usam também Precisão e IoU da classe Trilha.
   - Código: `modules/metrics/segmentation_metrics.py` l. 3, 40–54 (precisão, recall e F1 só da classe trilha; IoU de trilha e de fundo).
 
-- [ ] **14. Valores atribuídos ao gráfico de convergência que ele não mostra**
+- [x] **14. Valores atribuídos ao gráfico de convergência que ele não mostra** → corrigido (fonte passou a ser os registros de treinamento); conferência pendente (ver "A fazer na máquina final").
   - Texto (l. 698–703): "Evidências do gráfico de convergência indicam que a função de perda [...] a acurácia de validação alcançou o pico de 99,08%".
   - Texto (l. 756–758): "Evidências extraídas do gráfico de convergência [...] a acurácia de validação atingiu o valor máximo de 98,51%".
   - Código: `modules/metrics/chart.py` l. 113–138 (`04_convergence.png` plota loss de treino normalizada, acurácia e mIoU de treino e só o mIoU de validação; sem acurácia nem loss de validação).
 
-- [ ] **15. Tempo de inferência de vídeo: "fluxo contínuo" e causa das oscilações**
+- [x] **15. Tempo de inferência de vídeo: "fluxo contínuo" e causa das oscilações** → corrigido (medição descrita na Metodologia); conferência pendente (ver "A fazer na máquina final").
   - Texto (l. 724): "Nos testes executados em fluxo contínuo de vídeo".
   - Texto (l. 732–734): "oscilações no processamento de vídeo decorrentes do carregamento dinâmico de quadros na memória".
   - Código: `processing/video.py` l. 175–203 (quadros extraídos para JPG antes); `modules/segmentation/segmentation_service.py` l. 155–157 (tempo medido só em `predict_tensor`, entre `torch.cuda.synchronize()`, sem carregamento); `modules/metrics/inference_metrics.py` l. 47 ("Tempo apenas do modelo (forward + argmax)").
 
-- [ ] **16. Latência do CARLA reaproveitada do teste de vídeo**
+- [x] **16. Latência do CARLA reaproveitada do teste de vídeo** → texto corrigido; número pendente (ver "A fazer na máquina final").
   - Texto (l. 932–934): "Durante os ensaios dinâmicos, a inferência por quadro sustentou uma latência média de 12,78 ms (aproximadamente 78,3 FPS)".
   - Texto (l. 725): mesmo valor, 12,78 ms, é o do teste em vídeo.
   - Código: `modules/driving/server.py` l. 66–68 (latência medida no CARLA, `inference_ms`); `modules/driving/recorder.py` l. 185 (`summary.json` → `inference_ms`).
@@ -218,12 +218,21 @@ Números de linha referem-se à versão original do `main.tex` e ficaram defasad
   - Máscaras em `dataset/*/mask` são gravadas com trilha = 1 (ficam pretas se abertas direto); converter para 0/255 ao montar a figura.
   - Posicionar na Metodologia e remover `imagens/YamahaDataset.png` (l. 314–319).
 
-- [ ] **Conferir épocas e tempos de treinamento (item 7)**
+- [ ] **Conferir épocas, tempos e métricas de validação (itens 7 e 14)**
   - Texto (Resultados, DeepLabv3+): melhor época 16ª e tempo total 57 min 13 s.
   - Texto (Resultados, FCN): melhor época 19ª e tempo total 1 h 10 min 29 s.
   - Conferir em `results/configuracoes/<id>/statistics/stats.md` ("Total de Épocas", mensagem da melhor época, "Tempo Total"): melhor época = maior mIoU de validação; época final = melhor + 5.
+  - Texto (Resultados): acurácia de validação 99,08% / 98,51% e mIoU de validação 97,16% / 95,48% (DeepLabv3+ / FCN). Conferir no `stats.md` que são valores de validação (linhas "Acurácia Val." e "mIoU Val."), não de treino.
 
 - [ ] **Conferir "sem divergência" nas curvas de loss (item 8)**
   - Texto (Resultados, DeepLabv3+ e FCN): "a loss de validação acompanhou a de treinamento [...] sem divergência".
   - Conferir em `results/configuracoes/<id>/images/01_loss.png` de cada modelo; Henrique enviará os gráficos atualizados ao final dos ajustes.
   - Decidir se `01_loss.png` substitui ou acompanha `04_convergence.png` no artigo (o gráfico de convergência não mostra a loss de validação; ver também item 14).
+
+- [ ] **Conferir "oscilações pontuais" nos tempos de vídeo (item 15)**
+  - Texto (Resultados, DeepLabv3+): "As distribuições de tempo revelam baixa variância [...] com oscilações pontuais nos quadros do vídeo."
+  - Conferir em `09_tempo_inferencia_*` (vídeo) de cada modelo; se não houver oscilação, remover a frase.
+
+- [ ] **Preencher a latência do CARLA (item 16)**
+  - Texto (Resultados, CARLA): marcadores vermelhos `\textcolor{red}{XX,XX}` ms e `\textcolor{red}{XX}` FPS.
+  - Preencher com a média de `inference_ms` do `summary.json` da execução usada como resultado (`results/carla/<execução>/summary.json`); FPS = 1000 / média.
