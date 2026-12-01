@@ -647,6 +647,11 @@ Na FCN ($67,6$ milhões de parâmetros), a projeção espacial é realizada por 
 direta até a resolução original \cite{Long2015}. Em contrapartida, o DeepLabv3+ ($75,0$ milhões de parâmetros) supera as limitações contextuais da FCN ao integrar o módulo 
 ASPP com cinco ramos paralelos de $256$ filtros (convolução $1 \times 1$, três convoluções dilatadas $3 \times 3$ com taxas $6, 12$ e $18$, e 
 \textit{Global Average Pooling}), combinado à fusão de características de baixo nível ($48$ canais extraídos a $1/4$ da resolução) \cite{LATEEF2019321, Sgibnev2020}. 
+Diferentemente da proposta original do DeepLabv3+, que aplica convoluções dilatadas nos últimos blocos da ResNet para 
+manter o mapa de características a $1/16$ da resolução, a implementação deste trabalho mantém a ResNet-152 em sua forma 
+padrão; assim, o ASPP opera sobre o mapa a $1/32$ da resolução ($16 \times 16$ pixels), e as convoluções dilatadas 
+restringem-se aos seus ramos. Nessa resolução, as taxas $12$ e $18$ ultrapassam a maior parte do mapa, de modo que esses 
+ramos atuam predominantemente sobre o próprio pixel central. 
 Embora a FCN apresente um tempo de processamento ligeiramente menor, o mecanismo de amostragem multi-escala do DeepLabv3+ é indispensável para distinguir trilhas 
 estreitas ao horizonte de áreas de grama visualmente similares em primeiro plano \cite{LATEEF2019321, BEYCIMEN2016113680}. 
 Portanto, essa comparação quantitativa permitirá fundamentar cientificamente o equilíbrio ideal entre velocidade de inferência e acurácia de borda para a 

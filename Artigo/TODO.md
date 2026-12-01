@@ -57,7 +57,7 @@ Números de linha referem-se à versão original do `main.tex` e ficaram defasad
   - Texto (l. 763–765): "o processo de convolucionalização e a arquitetura de salto extraíram características espaciais".
   - Código: `modules/models/fcn.py` l. 11–28 (backbone → classificador → `F.interpolate` bilinear direto; sem fusão de camadas intermediárias); `modules/models/deeplabv3.py` l. 33, 37 (só interpolação bilinear).
 
-- [ ] **10. DeepLabv3+ implementado com output stride 32 (backbone sem convolução dilatada)**
+- [x] **10. DeepLabv3+ implementado com output stride 32 (backbone sem convolução dilatada)** → corrigido (Metodologia descreve a ResNet padrão, o ASPP a 1/32 e a limitação das taxas 12 e 18).
   - Texto (l. 499–501, 530–531, 533–537): convolução atrous "mantendo a resolução espacial" / "eliminando a necessidade de reduzir drasticamente a resolução" / "mantém a resolução original das camadas internas".
   - Texto (l. 638): mapa "a 1/32 da resolução original (16 × 16 pixels)".
   - Código: `modules/models/deeplabv3.py` l. 10–12 (`resnet152` padrão, sem `replace_stride_with_dilation`), l. 47–58 (dilatações 6/12/18 aplicadas sobre mapa 16×16), l. 33 (ASPP 1/32 → 1/4).
