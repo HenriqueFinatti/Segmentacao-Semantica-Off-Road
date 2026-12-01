@@ -298,9 +298,11 @@ enquanto o decodificador recupera a resolução original através de camadas de 
 transpostas \cite{GARCIAGARCIA201841, 10742323, Sehar2022, Maturana2017}. Um componente crítico nesta 
 evolução é o uso de conexões de salto \textit{(skip connections)}, que permitem ao decodificador acessar informações 
 de baixa granularidade diretamente das camadas iniciais, preservando detalhes finos de bordas e 
-texturas \cite{LATEEF2019321, 10742323, Sgibnev2020}. Portanto, 
-essa configuração é vital para o nosso objetivo \textit{off-road}, pois garante que o modelo identifique não 
-apenas a presença de uma trilha, mas também sua delimitação exata em relação à vegetação densa ao redor \cite{10742323}.
+texturas \cite{LATEEF2019321, 10742323, Sgibnev2020}. 
+No presente trabalho, esse princípio está presente no decodificador do DeepLabv3+, que funde características de baixo 
+nível extraídas a $1/4$ da resolução, enquanto a recuperação da resolução em ambos os modelos é feita por interpolação 
+bilinear, e não por convoluções transpostas. Essa fusão é relevante para o nosso objetivo \textit{off-road}, pois ajuda o 
+modelo a identificar não apenas a presença de uma trilha, mas também sua delimitação em relação à vegetação densa ao redor \cite{10742323}.
 
 A eficácia do treinamento desses modelos depende intrinsecamente da escolha de funções de perda (loss functions) que lidem com o 
 desbalanceamento de classes, um desafio onipresente em ambientes naturais \cite{GARCIAGARCIA201841, 10742323, s26061944}. Enquanto modelos 
@@ -465,9 +467,11 @@ que soluciona a tensão entre semântica global e localização detalhada \cite{
 mostram que, enquanto as camadas profundas extraem a informação semântica grosseira, as camadas rasas 
 preservam os detalhes de aparência e bordas \cite{Long2015, Sehar2022, Maturana2017}. Ao fundir predições de
 diferentes níveis o modelo consegue recuperar informações espaciais perdidas durante o processo de \textit{downsampling} 
-por \textit{pooling} \cite{Long2015, LATEEF2019321, 10742323}. Assim, essa capacidade de 
-combinar escalas é vital para o nosso objetivo \textit{off-road}, garantindo que o veículo identifique não 
-apenas a trilha em si, mas também seus limites irregulares em relação à vegetação densa.
+por \textit{pooling} \cite{Long2015, LATEEF2019321, 10742323}. 
+Neste trabalho, contudo, a FCN é implementada em sua forma mais simples, sem a fusão de camadas intermediárias: a predição 
+gerada a $1/32$ da resolução é ampliada diretamente por interpolação bilinear, de forma análoga à variante FCN-32s \cite{Long2015}. 
+Assim, a FCN atua como uma referência sem recuperação de detalhes por fusão de escalas, recurso que no presente trabalho fica 
+a cargo do decodificador do DeepLabv3+.
 
 Em termos de eficiência computacional, a FCN supera métodos tradicionais de treinamento 
 por \textit{patches} devido à amortização do processamento sobre regiões sobrepostas 
@@ -784,9 +788,8 @@ pico de $95,48\%$ ($0,9548$) na $19^{\text{a}}$ época, cujos pesos foram preser
 o \textit{early stopping} encerrou o treinamento após $5$ épocas consecutivas sem melhora, totalizando 
 $1\text{ hora}, 10\text{ minutos e } 29\text{ segundos}$. Assim como no DeepLabv3+, a \textit{loss} de validação 
 acompanhou a de treinamento sem divergência, confirmando a consistência do desempenho sem a ocorrência de 
-sobreajuste (\textit{overfitting}), demonstrando que o processo de 
-convolucionalização e a arquitetura de salto extraíram 
-características espaciais com alta fidelidade \cite{Long2015, GARCIAGARCIA201841}. Portanto, 
+sobreajuste (\textit{overfitting}), demonstrando que, mesmo sem a fusão de camadas intermediárias, a projeção 
+convolucional sobre a ResNet-152 extraiu características espaciais com alta fidelidade \cite{Long2015, GARCIAGARCIA201841}. Portanto, 
 os elevados índices quantitativos obtidos ratificam a capacidade 
 da FCN de realizar a classificação densa de pixels com acurácia 
 espacial, consolidando o modelo como uma \textit{baseline} sólida para a percepção de 

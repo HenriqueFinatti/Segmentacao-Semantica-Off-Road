@@ -1,7 +1,7 @@
 # TODO — Revisão do artigo (Artigo/main.tex)
 
 Linhas referentes a `Artigo/main.tex`. Caminhos de código relativos à raiz do repositório.
-Números de linha referem-se à versão original do `main.tex`. Deslocamentos após as correções: a partir da l. 215, +1 (item 2); a partir da l. 623, +16 no total (parágrafo do item 4); a partir da l. 645, +24 no total (parágrafo do item 6); a partir da l. 761, +25 no total (item 7); a partir da l. 763, +24 no total (item 8).
+Números de linha referem-se à versão original do `main.tex` e ficaram defasados com as correções (parágrafos inseridos e removidos); para localizar, busque pelo trecho citado entre aspas.
 
 ## Datasets
 
@@ -51,7 +51,7 @@ Números de linha referem-se à versão original do `main.tex`. Deslocamentos ap
 
 ## Arquiteturas
 
-- [ ] **9. FCN implementada sem arquitetura de salto nem convoluções transpostas**
+- [x] **9. FCN implementada sem arquitetura de salto nem convoluções transpostas** → corrigido no texto (Revisão, seção da FCN e Resultados); figura da FCN segue no item 23.
   - Texto (l. 297): decodificador "através de camadas de convoluções transpostas"; (l. 298–302) skip connections "vital para o nosso objetivo".
   - Texto (l. 462–469): arquitetura de salto da FCN "vital para o nosso objetivo off-road".
   - Texto (l. 763–765): "o processo de convolucionalização e a arquitetura de salto extraíram características espaciais".
