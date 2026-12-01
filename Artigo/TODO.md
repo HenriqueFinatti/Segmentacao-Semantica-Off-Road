@@ -137,7 +137,7 @@ Números de linha referem-se à versão original do `main.tex` e ficaram defasad
   - Arquivo: `Artigo/imagens/DeepLab.png` — saída do ASPP com "Upsample by 4" antes do Concat.
   - Código: `modules/models/deeplabv3.py` l. 33 (ASPP em 1/32 interpolado para 1/4, fator 8).
 
-- [ ] **25. Figura 7 (fluxograma) com as mesmas divergências do texto**
+- [x] **25. Figura 7 (fluxograma) com as mesmas divergências do texto** → redesenhada (`imagens/metodologia-fluxograma.png`).
   - Arquivo: `Artigo/imagens/Metodologia_fluxograma.png` — "trilha = 255" (ver item 5); "Recall e F1-score por classe" (item 13); "Mountain 2" (item 18); "Filtro < 200 px" (item 19); "Centro a 5, 7 e 9 m" (item 20); "v: 1,0–2,0 m/s" (item 21).
 
 - [ ] **26. Figura do CARLA: painel esquerdo não é a câmera frontal**
