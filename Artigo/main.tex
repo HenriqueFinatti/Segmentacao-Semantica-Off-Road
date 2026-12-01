@@ -216,7 +216,7 @@ ampliando a diversidade estatística dos dados de treinamento \cite{Sgibnev2020,
 Adicionalmente, buscaremos comparar quantitativamente o desempenho do DeepLab com o modelo FCN e linkando esses 
 objetivos à aplicação prática, visamos garantir que a saída da segmentação possa ser 
 integrada a um loop de controle em malha fechada, permitindo a navegação autônoma realística \cite{10.1145/3729420, BEYCIMEN2026113680}.
-Podemos analisar na Figura 1, o fluxo principal do treinamento utilizando o DeepLabv3+.
+A Figura~\ref{fig:introducao-image.png} ilustra a tarefa: a partir de uma imagem de entrada, o DeepLabv3+ prediz a máscara binária da trilha, que pode ser sobreposta à cena para indicar a região navegável.
 
 A abordagem metodológica fundamenta-se na estratégia \textit{sim-to-real}, combinando 
 dados de simulação de alta fidelidade com imagens capturadas em cenários 
@@ -242,8 +242,8 @@ modelo DeepLab\cite{BEYCIMEN2026113680, Maturana2017}.
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=\linewidth]{imagens/Imagem-introducao.png}
-    \caption{Fluxo principal da segmentação semântica com DeepLabv3+.}
+    \includegraphics[width=\linewidth]{imagens/introducao-segmentacao-binaria.png}
+    \caption{Exemplo de segmentação binária com o DeepLabv3+: (a) imagem de entrada, (b) máscara predita, com a trilha em branco, e (c) trilha predita sobreposta em vermelho à imagem original.}
     \label{fig:introducao-image.png}
 \end{figure}
 

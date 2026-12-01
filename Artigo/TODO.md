@@ -124,7 +124,7 @@ Números de linha referem-se à versão original do `main.tex` e ficaram defasad
 
 ## Figuras
 
-- [ ] **22. Figura 1 mostra segmentação multiclasse**
+- [x] **22. Figura 1 mostra segmentação multiclasse** → substituída por `imagens/introducao-segmentacao-binaria.png` (Freiburg_Forest_207, DeepLabv3+ "Final 2").
   - Arquivo: `Artigo/imagens/Imagem-introducao.png` — saída com 6 classes (Trilha, Vegetação densa, Vegetação baixa, Tronco, Rocha, Céu).
   - Texto (l. 612): "segmentação semântica binária"; código: `modules/models/registry.py` l. 4 (`NUM_CLASSES = 2`).
 
@@ -236,3 +236,9 @@ Números de linha referem-se à versão original do `main.tex` e ficaram defasad
 - [ ] **Preencher a latência do CARLA (item 16)**
   - Texto (Resultados, CARLA): marcadores vermelhos `\textcolor{red}{XX,XX}` ms e `\textcolor{red}{XX}` FPS.
   - Preencher com a média de `inference_ms` do `summary.json` da execução usada como resultado (`results/carla/<execução>/summary.json`); FPS = 1000 / média.
+
+- [x] **Nova Figura 1: exemplo binário do DeepLabv3+ (item 22)** → feita.
+  - Substitui `imagens/Imagem-introducao.png` (6 classes).
+  - Separar: 1 imagem RGB de entrada (do conjunto de teste, de preferência real: Freiburg Forest ou CaSSeD), a máscara predita pelo DeepLabv3+ final para essa imagem e a sobreposição baixada pela interface (trilha em vermelho).
+  - Usar uma imagem diferente das escolhidas para a figura dos datasets (item 1).
+  - Ajustar a legenda ("Fluxo principal da segmentação semântica com DeepLabv3+") ao conteúdo novo.
