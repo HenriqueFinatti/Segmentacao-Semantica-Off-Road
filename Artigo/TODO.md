@@ -103,13 +103,13 @@ Números de linha referem-se à versão original do `main.tex` e ficaram defasad
   - Texto (l. 668, 895, 930; Figura 7): "Mapa 2 (Mountain 2)" / "Mountain 2".
   - Código: `modules/driving/server.py` l. 33 (`map_name = 'Offroad_2'`); `configs/carla/Offroad_2.csv`; `configs/carla/README.md`.
 
-- [ ] **19. Filtragem da máscara descrita como remoção de regiões pequenas**
+- [x] **19. Filtragem da máscara descrita como remoção de regiões pequenas** → corrigido no texto; Figura 7 segue no item 25.
   - Texto (l. 672): "filtragem morfométrica (descarte de regiões < 200 px)".
   - Texto (l. 911): máscara exibida "após a filtragem de ruídos isolados < 200 pixels".
   - Código: `modules/driving/steering.py` l. 37–48 (mantém só a maior região conectada; descarta-a se < 200 px).
   - Código: `modules/driving/recorder.py` l. 37, 99–102 (o painel da máscara é a saída do modelo "antes de qualquer filtro").
 
-- [ ] **20. Referência das distâncias e do deslocamento lateral no Pure Pursuit**
+- [x] **20. Referência das distâncias e do deslocamento lateral no Pure Pursuit** → corrigido no texto; Figura 7 segue no item 25.
   - Texto (l. 672–673): "linhas de referência [...] correspondentes a distâncias de 5 m, 7 m e 9 m à frente".
   - Texto (l. 912–915): "três linhas de referência (5 m, 7 m e 9 m à frente do veículo), determinou-se o deslocamento lateral y em relação ao centro da pista".
   - Código: `modules/driving/steering.py` l. 13–22 (distâncias a partir da câmera, que fica 2 m à frente do centro do carro), l. 88 (`x = distance + CAMERA_FORWARD`), l. 57–60 (y = deslocamento do centro da trilha em relação ao eixo da câmera), l. 93 (esterço = média das três linhas).
@@ -198,7 +198,7 @@ Números de linha referem-se à versão original do `main.tex` e ficaram defasad
   - l. 571: "Atualmente, o é amplamente utilizado" (palavra faltando).
   - l. 636: "IMAGENET1K\\\_V1" (`\\` gera quebra de linha).
   - l. 643: "distintas. \cite{...}." (ponto antes e depois da citação).
-  - l. 672: "filtragem morfométrica".
+  - [x] l. 672: "filtragem morfométrica" → corrigido no item 19.
   - l. 730–731: "estabelecidos abaixo de latência < 33,3 ms" (redundante).
   - l. 789: "taxa de processamento bem acima do patamar mínimo de latência < 33,3 ms" (taxa vs. latência).
   - l. 841: "Comparação da métricas".

@@ -707,10 +707,18 @@ implementação em veículos físicos. Podemos observar na imagem 7 o fluxograma
 Adotando como cenário o mapa \texttt{Offroad\_2} do \textit{benchmark} de generalização \textit{off-road} proposto por Han et al., o ambiente apresenta extrema 
 complexidade topográfica, caracterizando-se por estradas florestais não pavimentadas, 
 aclives e declives acentuados, curvas fechadas e ausência total de sinalização \cite{Han2021}. O experimento roda em modo síncrono a $10\text{ Hz}$ com um veículo 
-Nissan Patrol equipado com câmera frontal RGB ($800 \times 600$ pixels, FOV $90^\circ$, montada a $1,7\text{ m}$ de altura) \cite{Han2021}. A máscara binária predita 
-passa por filtragem morfométrica (descarte de regiões $< 200\text{ px}$) e é projetada no plano do solo para determinar o centro da trilha 
-nas linhas de referência da imagem $v$ correspondentes a distâncias de $5\text{ m}, 7\text{ m}$ e $9\text{ m}$ à frente. 
-O algoritmo \textbf{Pure Pursuit} calcula a curvatura $\kappa = \frac{2y}{x^2+y^2}$ e o comando de esterço $\delta = \frac{\kappa}{0,267}$, enquanto a velocidade 
+Nissan Patrol equipado com câmera frontal RGB ($800 \times 600$ pixels, FOV $90^\circ$, montada a $1,7\text{ m}$ de altura) \cite{Han2021}. Antes da inferência, o quadro da câmera é recortado entre as linhas $92$ e $508$, mantendo a proporção das imagens 
+de treino com o horizonte no centro. A máscara binária predita 
+passa por uma filtragem de componentes conexos, que mantém apenas a maior região de trilha 
+e a descarta quando possui menos de $200$ pixels na máscara de $512 \times 512$. Supondo solo plano, a região de trilha é lida em três linhas da máscara correspondentes a distâncias de 
+$5\text{ m}$, $7\text{ m}$ e $9\text{ m}$ à frente da câmera, que fica $2\text{ m}$ à frente do centro do veículo; em cada 
+linha, o centro da trilha é a média das colunas classificadas como trilha, e seu deslocamento lateral $y$, em metros, 
+é medido em relação ao eixo óptico da câmera. Para cada linha, o algoritmo \textbf{Pure Pursuit} calcula a curvatura 
+$\kappa = \frac{2y}{x^2+y^2}$, com $x$ igual à distância a partir do centro do veículo, e o comando de esterço 
+$\delta = \frac{\kappa}{0,267}$, em que $0,267\text{ m}^{-1}$ é a curvatura descrita pelo Nissan Patrol por unidade de 
+esterço do CARLA; o esterço aplicado é a média das linhas em que a trilha foi encontrada, limitado a $[-1, 1]$. Quando 
+a trilha não é detectada, mantém-se o último esterço válido e, após $10$ quadros consecutivos ($1\text{ s}$) sem 
+detecção, o veículo é freado. A velocidade 
 é regulada entre $1,0$ e $2,0\text{ m/s}$ com frenagem automática em curvas acentuadas.
 
 \begin{figure}[t]
@@ -937,20 +945,18 @@ forma, a acoplagem da rede ao simulador garantiu que o fluxo perceptual
 operasse continuamente, convertendo dados visuais brutos em representações semânticas 
 acionáveis para a tomada de decisão no controle de navegação \cite{Maturana2017, BEYCIMEN2026113680}. 
 
-O arranjo da interface visual e a extração morfométrica da trilha 
+O arranjo da interface visual e a extração da região da trilha 
 estabeleceram a conexão direta entre o mapa denso de pixels e o 
 algoritmo de controle cinemático do veículo. Conforme apresentado na 
 Figura, a exibição do sistema foi estruturada 
 em três visualizações síncronas: a cena RGB original 
-capturada pelo simulador, a sobreposição semântica e a máscara binária predita 
-pela rede (após a filtragem de ruídos isolados $< 200\text{ pixels}$) \cite{s26061944, Maturana2017}. 
+capturada pelo simulador, a sobreposição, que destaca em vermelho a região de trilha mantida pela filtragem e em amarelo os pontos usados 
+no cálculo do esterço, e a máscara binária predita pela rede, antes de qualquer filtragem. 
 A partir da projeção da região conectada da trilha em três linhas de referência ($5\text{ m}, 7\text{ m}$ 
-e $9\text{ m}$ à frente do veículo), determinou-se o 
-deslocamento lateral $y$ em relação ao 
-centro da pista, alimentando o algoritmo \textbf{Pure Pursuit} para o 
+e $9\text{ m}$ à frente da câmera), determinou-se o deslocamento lateral $y$ do centro da 
+trilha em relação ao eixo da câmera, alimentando o algoritmo \textbf{Pure Pursuit} para o 
 cálculo contínuo da curvatura $\kappa$ e do comando de esterço $\delta = \frac{\kappa}{0,267}$, 
-mantendo a velocidade entre $1,0\text{ e } 2,0\text{ m/s}$ 
-\cite{Han2021, Maturana2017}. Consequentemente, 
+mantendo a velocidade entre $1,0\text{ e } 2,0\text{ m/s}$. Consequentemente, 
 a pipeline demonstrou que as máscaras geradas 
 pelo DeepLabv3+ fornecem precisão espacial suficiente 
 para estabilizar o vetor de esterço e prevenir saídas de 
