@@ -5,7 +5,7 @@ Números de linha referem-se à versão original do `main.tex` e ficaram defasad
 
 ## Datasets
 
-- [ ] **1. Dataset YAMAHA citado, mas não usado**
+- [x] **1. Dataset YAMAHA citado, mas não usado** → corrigido (figura do YAMAHA substituída por `imagens/datasets-exemplos.png`).
   - Texto (l. 316–318): Figura 3, `imagens/YamahaDataset.png`, legenda "Imagens da Segmentação Semântica do dataset YAMAHA". → pendente, ver "A fazer na máquina final".
   - [x] Texto (l. 481–482): "a FCN servirá como o baseline [...] nos datasets Freiburg Forest e YAMAHA". → corrigido.
   - Código: `modules/dataset/dataset_service.py` l. 23–27 (`DATASET_NAMES` = Freiburg_Forest, Synthetic_Offroad, CaSSeD); `configs/settings.json` (`Datasets_Labels` sem YAMAHA).
@@ -216,7 +216,7 @@ Números de linha referem-se à versão original do `main.tex` e ficaram defasad
 
 ## A fazer na máquina final
 
-- [ ] **Figura de exemplos dos datasets (substitui a Figura 3 — YAMAHA, item 1)**
+- [x] **Figura de exemplos dos datasets (substitui a Figura 3 — YAMAHA, item 1)** → feita (Freiburg_Forest_37, Synthetic_Offroad_47, CaSSeD_706).
   - Usar imagens originais dos datasets e as máscaras binárias geradas pelo pipeline (`dataset/train/original`, `dataset/train/mask` ou `dataset/test/...`).
   - Incluir os três datasets usados: Freiburg Forest, Synthetic Offroad e CaSSeD (no ambiente de desenvolvimento não há imagens do CaSSeD).
   - Máscaras em `dataset/*/mask` são gravadas com trilha = 1 (ficam pretas se abertas direto); converter para 0/255 ao montar a figura.

@@ -311,13 +311,6 @@ segurança não sejam negligenciadas pela rede \cite{GARCIAGARCIA201841, 9551643
 a otimização da segmentação semântica passa a ser uma tarefa de ajuste fino entre a acurácia estatística e a 
 relevância tática para a condução autônoma \cite{s26061944}.
 
-\begin{figure}[t]
-    \centering
-    \includegraphics[width=\linewidth]{imagens/YamahaDataset.png}
-    \caption{Imagens da Segmentação Semântica do \textit{dataset} YAMAHA \cite{Maturana2017}.}
-    \label{fig:yamaha}
-\end{figure}
-
 \subsection{Deep Learning}
 
 O \textit{Deep Learning} revolucionou a visão computacional ao permitir que modelos aprendam hierarquias de
@@ -622,7 +615,7 @@ garantindo que o sistema aprenda os padrões visuais de solo navegável sem sofr
 Consequentemente, essa diversificação de dados estabelece o alicerce metodológico necessário para que as redes desenvolvam alta capacidade de generalização em biomas e 
 ecossistemas diversos \cite{s26061944, KABIR2025102644}. 
 
-A preparação dos dados converte as anotações coloridas de cada \textit{dataset} em máscaras binárias de trilha. 
+A preparação dos dados converte as anotações coloridas de cada \textit{dataset} em máscaras binárias de trilha (Figura~\ref{fig:datasets}). 
 Um pixel é rotulado como trilha quando sua cor está a até $10$ níveis, em cada canal RGB, da cor de trilha do 
 respectivo \textit{dataset}: a classe \textit{Trail} do \textit{Freiburg Forest}, a cor de trilha do \textit{Synthetic Offroad} 
 e, no \textit{CaSSeD}, as classes \textit{Smooth Trail} e \textit{Rough Trail}, unidas em uma única classe \cite{dabbiru2025}; 
@@ -636,6 +629,13 @@ são separadas para validação com semente fixa, garantindo que FCN e DeepLabv3
 exatamente as mesmas imagens. Por fim, imagens e máscaras são redimensionadas para $512 \times 512$ pixels, as máscaras 
 por vizinho mais próximo para não gerar valores intermediários entre as classes, e as imagens são normalizadas com a 
 média e o desvio padrão do ImageNet.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{imagens/datasets-exemplos.png}
+    \caption{Exemplos dos três \textit{datasets} utilizados e das máscaras binárias geradas a partir de suas anotações: (a) \textit{Freiburg Forest}, (b) \textit{Synthetic Offroad} e (c) \textit{CaSSeD}. A trilha aparece em branco e o fundo, em preto.}
+    \label{fig:datasets}
+\end{figure}
 
 Um pilar central da metodologia é a análise comparativa entre as arquiteturas \textbf{FCN} e \textbf{DeepLabv3+}, ambas construídas sobre a mesma \textit{backbone} 
 ResNet-152 para garantir uma avaliação isenta \cite{Long2015, LATEEF2019321, Sgibnev2020}. 
