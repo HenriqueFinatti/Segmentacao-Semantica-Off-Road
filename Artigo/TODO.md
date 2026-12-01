@@ -193,7 +193,7 @@ Números de linha referem-se à versão original do `main.tex` e ficaram defasad
 
 ## Gramática e tipografia (item único)
 
-- [ ] **35. Erros gramaticais, ortográficos e tipográficos**
+- [x] **35. Erros gramaticais, ortográficos e tipográficos** → corrigido.
   - [x] l. 143: "devido a dificuldade" (crase). → corrigido no item 34.
   - [x] l. 146: "com as arquitetura DeepLabV3+". → corrigido no item 34.
   - l. 215, 392, 428, 556: "linkando" (anglicismo).

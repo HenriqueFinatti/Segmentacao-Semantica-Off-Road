@@ -226,7 +226,7 @@ características profundas \cite{s19112577, Sgibnev2020, LATEEF2019321}. A valid
 é executada em malha fechada no simulador CARLA, em que a segmentação produzida a cada quadro conduz o 
 veículo por uma trilha \textit{off-road} \cite{10.1145/3729420, BEYCIMEN2026113680}. Consequentemente, 
 essa diversificação de fontes de dados e ferramentas de simulação assegura que o sistema de 
-percepção seja resiliente aos "casos de borda" e sombras projetadas, garantindo a confiabilidade 
+percepção seja resiliente aos ``casos de borda'' e sombras projetadas, garantindo a confiabilidade 
 tática em trilhas não estruturadas \cite{KABIR2025102644, s19112577}.
 
 O presente artigo está organizado de forma a prover uma compreensão progressiva do desenvolvimento 
@@ -259,7 +259,7 @@ superfícies \cite{GARCIAGARCIA201841, s19112577}. Este processo é o passo natu
 classificação global para uma
 inferência de grão fino necessária para a compreensão completa da cena \cite{Sehar2022, GARCIAGARCIA201841}. Portanto, 
 a segmentação semântica atua como a base perceptiva
-que permite a um sistema autônomo "enxergar" e categorizar cada centímetro do ambiente visível. Como analisado na Figura~\ref{fig:segmentacao-semantica}, vemos a 
+que permite a um sistema autônomo ``enxergar'' e categorizar cada centímetro do ambiente visível. Como analisado na Figura~\ref{fig:segmentacao-semantica}, vemos a 
 diferença entre segmentação e a classificação e detecção de objetos.
 
 Atualmente, o estado da arte na segmentação semântica foca na superação de desafios como a variabilidade de iluminação, oclusões e a
@@ -305,7 +305,7 @@ A eficácia do treinamento desses modelos depende intrinsecamente da escolha de 
 desbalanceamento de classes, um desafio onipresente em ambientes naturais \cite{GARCIAGARCIA201841, 10742323, s26061944}. Enquanto modelos 
 tradicionais utilizam a entropia cruzada, abordagens inovadoras como a Perda Consciente de 
 Confusão têm sido propostas para penalizar erros sistemáticos entre classes 
-visualmente similares, como terra e cascalho \cite{s26061944}. Em cenários \textit{off-road}, onde a classe "céu" ou "vegetação" 
+visualmente similares, como terra e cascalho \cite{s26061944}. Em cenários \textit{off-road}, onde a classe ``céu'' ou ``vegetação'' 
 pode dominar a maior parte dos pixels, essas funções garantem que classes minoritárias, mas críticas para a 
 segurança não sejam negligenciadas pela rede \cite{GARCIAGARCIA201841, 9551643, s26061944}. Assim, 
 a otimização da segmentação semântica passa a ser uma tarefa de ajuste fino entre a acurácia estatística e a 
@@ -331,7 +331,7 @@ paradigma dominante para resolver problemas de
 percepção que exigem alto nível de generalização.
 
 Hoje em dia, o \textit{Deep Learning} em sistemas autônomos caminha para arquiteturas de ponta a ponta e o uso de modelos
-pré-treinados via \textit{Transfer Learning} \cite{10.1145/3729420, s19112577}. O uso de transferênca de aprendizado 
+pré-treinados via \textit{Transfer Learning} \cite{10.1145/3729420, s19112577}. O uso de transferência de aprendizado 
 permite que redes treinadas em grandes bases de dados adaptem seus pesos para tarefas específicas com conjuntos de dados menores, 
 acelerando a convergência e aumentando
 a precisão \cite{GARCIAGARCIA201841, s19112577}. Além disso, novas tendências como o aprendizado 
@@ -348,7 +348,7 @@ robustez que apenas redes neurais profundas treinadas em \textit{datasets} diver
 objetivo é aplicar o \textit{Deep Learning}
 para realizar a extração automática de características de trafegabilidade a partir de imagens de vídeo em 
 tempo real \cite{10742323, Sehar2022}. Assim, o modelo
-aprende a reconhecer o "conceito" de um caminho navegável a partir de milhares de exemplos, contribuindo para uma direção segura
+aprende a reconhecer o ``conceito'' de um caminho navegável a partir de milhares de exemplos, contribuindo para uma direção segura
 em terrenos imprevisíveis.
 
 \subsection{Redes Neurais Convolucionais}
@@ -359,7 +359,7 @@ típica é composta por
 camadas convolucionais, camadas de ativação não-linear e
 camadas de agrupamento ou \textit{pooling} \cite{s19112577, GARCIAGARCIA201841}.
 Através do compartilhamento de pesos e interações esparsas, as CNNs são eficientes computacionalmente para analisar padrões visuais
-complexos \cite{s19112577}. Portanto, elas formam a "espinha dorsal" visual de quase todos os sistemas modernos de visão de robótica.
+complexos \cite{s19112577}. Portanto, elas formam a ``espinha dorsal'' visual de quase todos os sistemas modernos de visão de robótica.
 
 O núcleo do sucesso do Aprendizado Profundo na segmentação semântica reside na capacidade das CNNs de extrair hierarquias de 
 características espaciais automaticamente \cite{LATEEF2019321, 10.1145/3729420}. Modelos baseados em \textit{Deep Learning} 
@@ -375,7 +375,7 @@ percepção confiável em terrenos naturais.
 Atualmente, a evolução das CNNs foca em aumentar a profundidade da rede enquanto mitiga o problema do desaparecimento do gradiente
 através de conexões de salto como visto na arquitetura ResNet \cite{LATEEF2019321, Sgibnev2020}. Modelos contemporâneos também 
 exploram convoluções
-separáveis em profundidade e blocos de "Squeeze \& Excitation" para otimizar o tempo de inferência sem sacrificar a precisão, 
+separáveis em profundidade e blocos de ``Squeeze \& Excitation'' para otimizar o tempo de inferência sem sacrificar a precisão, 
 tornando-os
 viáveis para hardware embarcado \cite{10.1145/3729420, Sgibnev2020}. Além disso, a integração de CNNs com 
 modelos de memória permite que o sistema considere a
@@ -425,8 +425,8 @@ irregulares do terreno \cite{10742323, BEYCIMEN2026113680, Sgibnev2020}. A escol
 permitida por suas conexões de salto, o que é vital para distinguir trilhas de terra de vegetação visualmente similar em 
 florestas densas \cite{10742323, Sgibnev2020, Maturana2017}. Através da extração de características em múltiplos 
 níveis, o modelo consegue lidar com a variabilidade de iluminação e as sombras projetadas por árvores, 
-desafios típicos do \textit{dataset} \textit{Freiburg Forest} \cite{Sgibnev2020, KABIR2025102644, LATEEF2019321}. Linkando essa 
-arquitetura ao nosso objetivo, a ResNet garante que o sistema de percepção possua a granularidade necessária 
+desafios típicos do \textit{dataset} \textit{Freiburg Forest} \cite{Sgibnev2020, KABIR2025102644, LATEEF2019321}. Para o nosso 
+objetivo, a ResNet fornece ao sistema de percepção a granularidade necessária 
 para gerar mapas de trafegabilidade confiáveis.
 
 Para a implementação com o modelo \textit{Fully Convolutional Network}, a ResNet é submetida ao processo 
@@ -452,7 +452,7 @@ veículo autônomo navegue com segurança, minimizando ambiguidades sistemática
 
 A arquitetura FCN consolidou-se como o marco fundamental da segmentação semântica moderna ao redefinir redes de classificação para a 
 predição densa pixel a pixel \cite{LATEEF2019321, GARCIAGARCIA201841, Long2015}. O conceito 
-central introduzido por Long et al. consiste na "convolucionalização" de arquiteturas consagradas, substituindo as camadas 
+central introduzido por Long et al. consiste na ``convolucionalização'' de arquiteturas consagradas, substituindo as camadas 
 totalmente conectadas por camadas convolucionais \cite{Long2015, GARCIAGARCIA201841, 10742323}. Esse 
 processo permite que a rede aceite entradas de qualquer tamanho e produza mapas de calor espaciais 
 correspondentes às dimensões da imagem original através de um aprendizado fim-a-fim 
@@ -499,7 +499,7 @@ testado contra os padrões mais influentes da área.
 \subsection{DeepLabv3+}
 O DeepLabv3 é uma arquitetura avançada de segmentação semântica que introduz a convolução atrous (ou dilatada) e o
 módulo ASPP para capturar contextos em múltiplas escalas de forma eficiente \cite{LATEEF2019321}. A convolução
-atrous permite expandir o campo receptivo dos filtros sem aumentar o número de parâmetros, "pulando" pixels na aplicação do
+atrous permite expandir o campo receptivo dos filtros sem aumentar o número de parâmetros, ``pulando'' pixels na aplicação do
 kernel e mantendo a resolução espacial \cite{LATEEF2019321, GARCIAGARCIA201841}. O ASPP complementa isso ao aplicar 
 múltiplos filtros atrous com diferentes
 taxas de amostragem em paralelo, permitindo que a rede entenda tanto objetos pequenos quanto estruturas globais na mesma
@@ -534,7 +534,7 @@ resolução espacial para entender o contexto global da cena.
 
 A eficiência da convolução atrous reside na sua capacidade técnica de expandir o campo receptivo dos filtros sem 
 aumentar o número de parâmetros ou o custo computacional \cite{LATEEF2019321, GARCIAGARCIA201841, Sgibnev2020}. Diferente das 
-convoluções tradicionais, esta técnica insere "buracos" entre os pesos do \textit{kernel}, permitindo que a rede "enxergue" 
+convoluções tradicionais, esta técnica insere ``buracos'' entre os pesos do \textit{kernel}, permitindo que a rede ``enxergue'' 
 uma área maior da imagem enquanto mantém a resolução original das camadas internas \cite{LATEEF2019321, GARCIAGARCIA201841}. Na 
 prática, isso impede a perda excessiva de detalhes finos que ocorre em operações de \textit{pooling} agressivas, 
 preservando a integridade das bordas e texturas complexas \cite{LATEEF2019321, GARCIAGARCIA201841}. Consequentemente, o uso 
@@ -555,8 +555,8 @@ complexidade visual de terrenos não estruturados \cite{Sgibnev2020, BEYCIMEN202
 veículo compreenda a continuidade de uma estrada de terra que se estende de forma irregular, 
 enquanto a convolução atrous extrai características de solo e vegetação com alta precisão estrutural \cite{Sgibnev2020, s19112577}. 
 Resultados experimentais indicam que o modelo mantém a robustez mesmo sob variações extremas de iluminação e sombras projetadas por 
-árvores, desafios típicos do \textit{dataset} \textit{Freiburg Forest} \cite{LATEEF2019321, Sgibnev2020, s19112577}. Linkando essa 
-tecnologia ao nosso objetivo, a integração do DeepLabv3+ garante a segurança operacional necessária para que o sistema de 
+árvores, desafios típicos do \textit{dataset} \textit{Freiburg Forest} \cite{LATEEF2019321, Sgibnev2020, s19112577}. Para o nosso 
+objetivo, a integração do DeepLabv3+ contribui para que o sistema de 
 percepção identifique o caminho navegável em cenários rurais onde a geometria da estrada é mal definida.
 
 \begin{figure}[t]
@@ -570,7 +570,7 @@ percepção identifique o caminho navegável em cenários rurais onde a geometri
 \subsection{O Simulador CARLA}
 
 O simulador Car Learning to Act (CARLA) estabelece-se como uma das ferramentas de código aberto mais robustas e fundamentais para o 
-desenvolvimento e validação de sistemas de direção autônoma em ambientes urbanos e complexos \cite{dosovitskiy2017carla, 10.1145/3729420, 9288755}. Atualmente, o é amplamente 
+desenvolvimento e validação de sistemas de direção autônoma em ambientes urbanos e complexos \cite{dosovitskiy2017carla, 10.1145/3729420, 9288755}. Atualmente, o CARLA é amplamente 
 utilizado por pesquisadores e pela indústria para realizar treinamentos e testes rigorosos de algoritmos de percepção e controle, 
 permitindo a simulação de cenários que seriam dispendiosos ou perigosos de serem executados no mundo real \cite{9288755, 10.1145/3729420}. Através de sua arquitetura, 
 o simulador oferece um ambiente controlado onde é possível avaliar o desempenho de ponta a ponta de veículos autônomos, 
@@ -607,7 +607,7 @@ A aplicação de pesos
 pré-treinados em dados simulados de terrenos \textit{off-road} demonstrou aumentar significativamente a acurácia de segmentação 
 semântica em testes reais, mitigando a escassez de dados anotados manualmente em trilhas naturais \cite{Sgibnev2020}. Assim, os ambientes 
 virtuais de simulação fundamentam-se como recursos críticos para garantir que modelos de \textit{Deep Learning}, como o DeepLabv3, alcancem a 
-generalização necessária para operar com segurança em caminhos não estruturados\cite{Sgibnev2020}.
+generalização necessária para operar com segurança em caminhos não estruturados \cite{Sgibnev2020}.
 
 \section{Metodologia}\label{sec:metodologia}
 
@@ -655,14 +655,14 @@ Portanto, essa comparação quantitativa permite fundamentar cientificamente o e
 condução autônoma \cite{GARCIAGARCIA201841, BEYCIMEN2026113680}. 
 
 Para contornar a limitação de amostras anotadas e acelerar a convergência do aprendizado, adotamos a técnica de Transfer Learning utilizando como extrator 
-de características a arquitetura ResNet-152 pré-treinada na base ImageNet (\textit{IMAGENET1K\\\_V1}) \cite{He2016, Sgibnev2020}. Do ponto de vista técnico, 
+de características a arquitetura ResNet-152 pré-treinada na base ImageNet (\textit{IMAGENET1K\_V1}) \cite{He2016, Sgibnev2020}. Do ponto de vista técnico, 
 removemos a camada final de classificação (\textit{avgpool} e \textit{fully connected}), permitindo que o modelo forneça um mapa denso 
 de $2048$ canais a $1/32$ da resolução original ($16 \times 16$ pixels) \cite{He2016, LATEEF2019321}. Evidências 
 demonstram que inicializar modelos com pesos pré-treinados e realizar o ajuste fino nestas 
 bases específicas permite que o DeepLabv3+ e a FCN aprendam a distinguir solo navegável de obstáculos 
 naturais com alta precisão estatística \cite{10742323, s26061944}. Dessa forma, a combinação dessas bases 
 de dados garante que a rede neural desenvolva a generalização necessária para operar sob copas de árvores 
-e em trilhas rurais com características visuais distintas. \cite{s26061944, s19112577}.
+e em trilhas rurais com características visuais distintas \cite{s26061944, s19112577}.
 
 O ajuste fino é realizado sobre toda a rede, sem congelamento de camadas, com o otimizador Adam, taxa de aprendizado de $10^{-4}$ 
 e lotes de $4$ imagens, embaralhadas a cada época. A função de perda é a entropia cruzada ponderada, com pesos $1,0$ para o fundo e $9,0$ 
@@ -732,7 +732,7 @@ acompanhar a velocidade do veículo, muitas vezes requerendo hardware especializ
 ligeiramente mais lento que arquiteturas simplificadas, sua robustez em condições de iluminação desafiadoras justifica o custo 
 computacional em prol da segurança \cite{10742323, Maturana2017}. O desempenho temporal de ambos os modelos é monitorado para verificar se a percepção 
 do ambiente ocorra em uma frequência compatível com os loops de controle de direção \cite{BEYCIMEN2026113680, Maturana2017}. Dessa forma, a metodologia 
-assegura que o sistema não apenas "enxergue" o caminho, mas o faça com a agilidade necessária para evitar acidentes em trilhas \textit{off-road} \cite{10742323, s26061944}.
+assegura que o sistema não apenas ``enxergue'' o caminho, mas o faça com a agilidade necessária para evitar acidentes em trilhas \textit{off-road} \cite{10742323, s26061944}.
 
 \FloatBarrier
 
@@ -772,8 +772,8 @@ em $13,43\text{ ms}$; já na avaliação sobre o conjunto de teste estático (Fi
 a latência média foi de $13,59\text{ ms}$ (P95 de $13,62\text{ ms}$). Essa faixa de 
 latência equivale a uma taxa de inferência entre $73\text{ e } 78\text{ FPS}$ (quadros por segundo), 
 posicionando a rede amplamente dentro dos requisitos de tempo real 
-para direção autônoma (tipicamente estabelecidos abaixo de 
-latência $< 33,3\text{ ms}$) \cite{10742323, BEYCIMEN2026113680}. As distribuições 
+para direção autônoma (tipicamente, latência inferior a 
+$33,3\text{ ms}$ por quadro) \cite{10742323, BEYCIMEN2026113680}. As distribuições 
 de tempo revelam baixa variância na maior parte das execuções, 
 com oscilações pontuais nos quadros do vídeo. Consequentemente, o perfil 
 computacional observado valida que o DeepLabv3+ 
@@ -829,7 +829,7 @@ com P95 de $12,26\text{ ms}$. Por prescindir de módulos de
 amostragem multi-escala de alta densidade computacional, 
 a estrutura puramente convolucional da FCN proporciona um 
 fluxo de dados direto, garantindo baixa variação na latência 
-e mantendo a taxa de processamento bem acima do patamar mínimo de latência $< 33,3\text{ ms}$ 
+e mantendo a latência bem abaixo do limite de $33,3\text{ ms}$ 
 exigido em sistemas embarcados automotivos \cite{Long2015, BEYCIMEN2026113680}. Consequentemente, 
 o perfil computacional observado ratifica a prontidão operacional da FCN para
 alimentar atuadores robóticos com mínima defasagem perceptiva durante o deslocamento 
@@ -879,7 +879,7 @@ provê maior fidelidade geométrica na delimitação de vias não pavimentadas.
 \begin{figure}[t]
     \centering
     \includegraphics[width=\linewidth]{imagens/resultados/comparacao/avaliacao_teste.png}
-    \caption{Comparação da métricas dos modelos FCN e DeepLabv3+.}
+    \caption{Comparação das métricas dos modelos FCN e DeepLabv3+.}
     \label{fig:comparacao-metricas}
 \end{figure}
 
@@ -888,13 +888,12 @@ ligeiramente menores, contudo ambas as redes demonstraram taxas de processamento
 amplamente compatíveis com os requisitos de operação em tempo real. Nos testes 
 sobre os quadros extraídos de um vídeo (Figura~\ref{fig:comparacao-tempo-video}), a FCN obteve um tempo médio de inferência de $11,47\text{ ms}$ 
 por quadro, enquanto o DeepLabv3+ registrou $12,78\text{ ms}$. Na avaliação sobre o conjunto de 
-teste estático (Figura~\ref{fig:comparacao-tempo-teste}), a FCN apresentou latência média de $11,25\text{ ms}$frente a $13,59\text{ ms}$ 
+teste estático (Figura~\ref{fig:comparacao-tempo-teste}), a FCN apresentou latência média de $11,25\text{ ms}$ frente a $13,59\text{ ms}$ 
 do DeepLabv3+. Embora a estrutura puramente convolucional da FCN proporcione um fluxo 
-de dados marginalmente mais veloz, o DeepLabv3+ manteve uma taxa de 
-inferência sustentada em ambos os cenários, valor que supera em mais de 
-duas vezes o patamar mínimo estipulado para sistemas embarcados automotivos 
-de latência $< 33,3\text{ ms}$) \cite{BEYCIMEN2026113680, 10.1145/3729420}. Consequentemente, a 
-penalidade computacional associada às amostragem paralelas 
+de dados marginalmente mais veloz, o DeepLabv3+ manteve, em ambos os cenários, 
+latência inferior à metade do limite de $33,3\text{ ms}$ estipulado para sistemas 
+embarcados automotivos \cite{BEYCIMEN2026113680, 10.1145/3729420}. Consequentemente, a 
+penalidade computacional associada às amostragens paralelas 
 do ASPP mostra-se desprezível na prática, assegurando que o
 ganho em precisão semântica não comprometa a agilidade 
 perceptiva do veículo autônomo \cite{Maturana2017, BEYCIMEN2026113680}. 
@@ -958,7 +957,7 @@ mantendo a velocidade entre $4\text{ e } 8\text{ m/s}$. Consequentemente,
 a pipeline demonstrou que as máscaras geradas 
 pelo DeepLabv3+ fornecem precisão espacial suficiente 
 para estabilizar o vetor de esterço e prevenir saídas de 
-pista em curvas acentuadas e aclives acentuados \cite{10742323, BEYCIMEN2026113680}. 
+pista em curvas fechadas e aclives acentuados \cite{10742323, BEYCIMEN2026113680}. 
 
 \begin{figure}[t]
     \centering
@@ -982,9 +981,9 @@ fidelidade promovida pelo DeepLabv3+ constitui um elemento
 fundamental, robusto e eficiente para guiar a trajetória de 
 veículos autônomos em biomas naturais não estruturados \cite{KABIR2025102644, 10.1145/3729420}.
 
-Todo o treinamento e integração com o CARLA foram realizados no computador, cujo as especificações de hardware são: Intel-Core I9 de 12° geração, 32GB de RAM e uma placa de
+Todo o treinamento e a integração com o CARLA foram realizados em um computador com processador Intel Core i9 de 12ª geração, 32 GB de RAM e placa de
 vídeo dedicada NVIDIA RTX 3080. 
-%e está disponobilizado publicamente no github: *Link* .
+%e está disponibilizado publicamente no github: *Link* .
 
 \section{Referências}
 \printbibliography[heading=none]
