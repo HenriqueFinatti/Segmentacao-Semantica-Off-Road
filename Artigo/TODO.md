@@ -187,7 +187,7 @@ Números de linha referem-se à versão original do `main.tex` e ficaram defasad
   - Texto (l. 226, 286, 344, 387, 423, 485, 514, 517, 649, 653, 655, 688): "será executada", "Utilizaremos", "Analisaremos", "calcularemos", "Monitoraremos".
   - Código: modelos treinados e integrados (`results/configuracoes/`, `modules/driving/`).
 
-- [ ] **36. Artigo sem seção de Conclusão** (fazer depois do TODO)
+- [x] **36. Artigo sem seção de Conclusão** → seção V criada (resultados, CARLA e limitações; sem trabalhos futuros, por decisão do grupo) e citada no parágrafo de organização.
   - `main.tex`: seções I–IV (Introdução, Revisão Bibliográfica, Metodologia, Resultados) seguidas direto de "Referências".
   - Incluir achados principais, limitações (ex.: taxas 12 e 18 do ASPP a 1/32, item 10) e trabalhos futuros; ao criar, citar a nova seção no parágrafo de organização (item 33).
 
@@ -247,7 +247,7 @@ Números de linha referem-se à versão original do `main.tex` e ficaram defasad
   - Usar uma imagem diferente das escolhidas para a figura dos datasets (item 1).
   - Ajustar a legenda ("Fluxo principal da segmentação semântica com DeepLabv3+") ao conteúdo novo.
 
-- [ ] **(Opcional) Rótulo sem acento na figura do CARLA (item 26)**
+- [x] **(Opcional) Rótulo sem acento na figura do CARLA (item 26)** → rótulo trocado para "Resultado do modelo" no `recorder.py`; a figura atual (`imagens/carla-execucao.png`) ainda mostra o rótulo antigo até uma nova gravação.
   - `modules/driving/recorder.py` (`build_comparison`): rótulo "Mascara do modelo" sai sem acento (OpenCV não desenha acentos).
   - Antes de gravar a execução final, trocar por um rótulo sem acentos (ex.: "Resultado do modelo") e substituir `imagens/implementacao-seg-tempo-real.png` por um quadro da nova execução.
 
@@ -267,3 +267,5 @@ Números de linha referem-se à versão original do `main.tex` e ficaram defasad
 - [x] **Figuras de tempo de inferência** → só as enviadas: tempo por imagem no teste (figura única para os dois modelos), tempo médio no teste (comparação) e um gráfico de vídeo por modelo; figuras por modelo do teste e comparação em vídeo removidas.
 
 - [x] **Métricas do CARLA no texto** → parágrafo com volta completa, afastamento lateral, roda fora da borda, linhas encontradas e erro de esterço (`summary.json`).
+
+- [x] **Vírgula decimal com espaço no modo matemático** → `\usepackage{icomma}` no preâmbulo.

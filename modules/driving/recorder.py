@@ -103,7 +103,7 @@ class Recorder:
 
 
     def build_comparison(self, overlay, mask_image, view_bgr):
-        panels = np.vstack([self.label(overlay, 'Overlay'), self.label(mask_image, 'Mascara do modelo')])
+        panels = np.vstack([self.label(overlay, 'Overlay'), self.label(mask_image, 'Resultado do modelo')])
 
         if view_bgr is None:
             return panels

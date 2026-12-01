@@ -20,6 +20,7 @@
 \usepackage[table]{xcolor}
 \usepackage{placeins}
 \usepackage{amsmath}
+\usepackage{icomma}      % Vírgula decimal sem espaço extra no modo matemático
 
 
 %-------------------------- ESTILOS NÃO ALTERAR ------------------------------------------------%
@@ -236,7 +237,7 @@ explorando o estado da arte em CNNs, segmentação semântica, os modelos utiliz
 preparação e a fusão dos \textit{datasets}, o treinamento via \textit{Transfer Learning} e a integração 
 com o CARLA \cite{s19112577, Sgibnev2020}. Na Seção~\ref{sec:resultados}, apresentam-se a análise de 
 desempenho da FCN e do DeepLabv3+ e a validação do DeepLabv3+ em malha fechada no CARLA 
-\cite{BEYCIMEN2026113680, Maturana2017}.
+\cite{BEYCIMEN2026113680, Maturana2017}. Por fim, a Seção~\ref{sec:conclusao} apresenta as conclusões e as limitações do trabalho.
 
 \begin{figure}[t]
     \centering
@@ -1004,6 +1005,32 @@ veículos autônomos em biomas naturais não estruturados \cite{KABIR2025102644,
 Todo o treinamento e a integração com o CARLA foram realizados em um computador com processador Intel Core i9 de 12ª geração, 32 GB de RAM e placa de
 vídeo dedicada NVIDIA RTX 3080. 
 %e está disponibilizado publicamente no github: *Link* .
+
+\section{Conclusão}\label{sec:conclusao}
+
+Este trabalho comparou duas arquiteturas de segmentação semântica binária de trilhas \textit{off-road}, a FCN e o 
+DeepLabv3+, ambas com \textit{backbone} ResNet-152 e treinadas sobre a combinação dos \textit{datasets} Freiburg Forest, 
+Synthetic Offroad e CaSSeD. No conjunto de teste, o DeepLabv3+ superou a FCN em todas as métricas globais, com mIoU de 
+$93,89\%$ contra $91,06\%$ e IoU da trilha de $89,61\%$ contra $84,86\%$, e manteve a vantagem na IoU da trilha nos três 
+\textit{datasets}. O resultado confirma a hipótese de que o DeepLabv3+ produziria uma segmentação superior à da FCN, o que 
+é coerente com o papel do seu decodificador na recuperação dos detalhes espaciais das bordas. O custo dessa melhora foi 
+pequeno: no conjunto de teste, a latência média passou de $10,8\text{ ms}$ na FCN para $12,9\text{ ms}$ no DeepLabv3+ e, 
+no vídeo de treino da equipe Baja, de $12,2\text{ ms}$ para $15,5\text{ ms}$, valores abaixo do limite de 
+$33,3\text{ ms}$ por quadro adotado para operação em tempo real.
+
+Integrado ao simulador CARLA, o DeepLabv3+ guiou um controlador Pure Pursuit em malha fechada e completou uma volta no 
+mapa \texttt{Offroad\_2} sem acionar o critério de saída de pista, com afastamento lateral médio de $0,39\text{ m}$ em 
+relação à linha central e latência média de $16,8\text{ ms}$ por quadro. Esse resultado mostra que a máscara predita, 
+sem nenhuma informação adicional sobre a rota, é suficiente para conduzir o veículo ao longo de uma trilha não 
+estruturada, conectando a segmentação à aplicação de navegação que motivou o trabalho.
+
+O trabalho apresenta limitações que delimitam o alcance dessas conclusões. A ResNet-152 foi usada na forma padrão, com 
+saída a $1/32$ da resolução de entrada, o que faz as taxas de dilatação $12$ e $18$ do ASPP excederem, parcial ou 
+totalmente, o mapa de $16\times16$ e reduz a contribuição multiescala do módulo. A validação em malha fechada consistiu 
+em uma única volta, em um único mapa e com o clima \texttt{ClearNoon}. No vídeo da equipe Baja, que não possui máscaras 
+anotadas, avaliou-se apenas o tempo de inferência, e os picos isolados observados, de até $259,7\text{ ms}$ no 
+DeepLabv3+, indicam que uma latência média baixa não basta para garantir o tempo real em todos os quadros. Por fim, 
+todas as medições foram feitas em uma GPU de mesa (RTX 3080), e não em um \textit{hardware} embarcado.
 
 \section{Referências}
 \printbibliography[heading=none]
