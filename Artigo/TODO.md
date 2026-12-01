@@ -1,7 +1,7 @@
 # TODO — Revisão do artigo (Artigo/main.tex)
 
 Linhas referentes a `Artigo/main.tex`. Caminhos de código relativos à raiz do repositório.
-Números de linha referem-se à versão original do `main.tex`. Deslocamentos após as correções: a partir da l. 215, +1 (item 2); a partir da l. 623, +16 no total (parágrafo do item 4); a partir da l. 645, +24 no total (parágrafo do item 6); a partir da l. 761, +25 no total (item 7).
+Números de linha referem-se à versão original do `main.tex`. Deslocamentos após as correções: a partir da l. 215, +1 (item 2); a partir da l. 623, +16 no total (parágrafo do item 4); a partir da l. 645, +24 no total (parágrafo do item 6); a partir da l. 761, +25 no total (item 7); a partir da l. 763, +24 no total (item 8).
 
 ## Datasets
 
@@ -44,7 +44,7 @@ Números de linha referem-se à versão original do `main.tex`. Deslocamentos ap
   - Texto (l. 758–760): "mIoU alcançou o pico [...] na 19ª época, momento em que o treinamento foi concluído".
   - Código: `modules/training/earlyStopping/early_stopping.py` l. 12–27 (monitora o mIoU, não a loss; para após `Patience` épocas sem melhora, logo a época final ≠ época do melhor valor); `modules/training/trainer/trainer.py` l. 136, 185–187; `metrics_tracker.py` l. 103–108 (critério = mIoU de validação).
 
-- [ ] **8. Comparação direta entre curvas de treino e validação**
+- [x] **8. Comparação direta entre curvas de treino e validação** → texto corrigido (sobreajuste avaliado pelas curvas de loss); conferência pendente (ver "A fazer na máquina final").
   - Texto (l. 704–706): "comportamento equivalente entre os conjuntos de treinamento e validação. A estreita proximidade entre as curvas".
   - Texto (l. 760–763): "estreita aderência entre as curvas de aprendizado dos conjuntos de treinamento e validação".
   - Código: `modules/metrics/metrics_tracker.py` l. 88–89, 136–141 (treino = média do mIoU por batch) vs `trainer.py` l. 140–160 (validação = mIoU da matriz de confusão); nota em `metrics_tracker.py` l. 246–247 e `test_evaluator.py` l. 227–228 ("Os dois não são diretamente comparáveis").
@@ -222,3 +222,8 @@ Números de linha referem-se à versão original do `main.tex`. Deslocamentos ap
   - Texto (Resultados, DeepLabv3+): melhor época 16ª e tempo total 57 min 13 s.
   - Texto (Resultados, FCN): melhor época 19ª e tempo total 1 h 10 min 29 s.
   - Conferir em `results/configuracoes/<id>/statistics/stats.md` ("Total de Épocas", mensagem da melhor época, "Tempo Total"): melhor época = maior mIoU de validação; época final = melhor + 5.
+
+- [ ] **Conferir "sem divergência" nas curvas de loss (item 8)**
+  - Texto (Resultados, DeepLabv3+ e FCN): "a loss de validação acompanhou a de treinamento [...] sem divergência".
+  - Conferir em `results/configuracoes/<id>/images/01_loss.png` de cada modelo; Henrique enviará os gráficos atualizados ao final dos ajustes.
+  - Decidir se `01_loss.png` substitui ou acompanha `04_convergence.png` no artigo (o gráfico de convergência não mostra a loss de validação; ver também item 14).

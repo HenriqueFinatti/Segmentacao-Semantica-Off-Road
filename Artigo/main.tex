@@ -725,11 +725,11 @@ apresentou uma trajetória decrescente contínua. O maior mIoU de validação fo
 treinamento após $5$ épocas consecutivas sem melhora, com tempo total de $57\text{ minutos e } 13\text{ segundos}$. Concomitantemente, 
 a acurácia de validação alcançou o pico de $99,08\%$ ($0,9908$), 
 enquanto o índice \textbf{mIoU} atingiu a marca de $97,16\%$ ($0,9716$), 
-apresentando comportamento equivalente entre os conjuntos de treinamento e validação. 
-A estreita proximidade entre as curvas de aprendizado reflete uma 
-sólida capacidade de generalização espacial, demonstrando que o módulo 
-ASPP foi capaz de capturar as bordas da trilha sem incorrer em 
-sobreajuste (\textit{overfitting}) \cite{LATEEF2019321, Sgibnev2020}. Portanto, a 
+Como o mIoU de treinamento é calculado pela média dos lotes e o de validação sobre o conjunto completo, as duas 
+curvas não são diretamente comparáveis; a verificação de sobreajuste (\textit{overfitting}) baseia-se, portanto, nas 
+curvas de \textit{loss}, calculadas com a mesma função nos dois conjuntos. A \textit{loss} de validação acompanhou a 
+de treinamento até a melhor época, sem divergência, indicando que o módulo ASPP foi capaz de capturar as bordas da 
+trilha sem incorrer em sobreajuste \cite{LATEEF2019321, Sgibnev2020}. Portanto, a 
 estabilização rápida e os elevados índices de $mIoU$ confirmam que a 
 arquitetura atingiu um estado de aprendizado robusto e espacialmente 
 preciso para a classificação densa de pixels em terrenos não 
@@ -782,9 +782,8 @@ declínio contínuo e progressivo, enquanto a acurácia de validação atingiu o
 máximo de $98,51\%$ ($0,9851$) e o índice \textbf{mIoU} alcançou o 
 pico de $95,48\%$ ($0,9548$) na $19^{\text{a}}$ época, cujos pesos foram preservados como modelo final; 
 o \textit{early stopping} encerrou o treinamento após $5$ épocas consecutivas sem melhora, totalizando 
-$1\text{ hora}, 10\text{ minutos e } 29\text{ segundos}$. A estreita 
-aderência entre as curvas de aprendizado dos conjuntos de treinamento e 
-validação confirma a consistência do desempenho sem a ocorrência de 
+$1\text{ hora}, 10\text{ minutos e } 29\text{ segundos}$. Assim como no DeepLabv3+, a \textit{loss} de validação 
+acompanhou a de treinamento sem divergência, confirmando a consistência do desempenho sem a ocorrência de 
 sobreajuste (\textit{overfitting}), demonstrando que o processo de 
 convolucionalização e a arquitetura de salto extraíram 
 características espaciais com alta fidelidade \cite{Long2015, GARCIAGARCIA201841}. Portanto, 
