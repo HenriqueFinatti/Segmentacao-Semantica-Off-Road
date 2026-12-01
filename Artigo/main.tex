@@ -564,8 +564,8 @@ percepção identifique o caminho navegável em cenários rurais onde a geometri
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=\linewidth]{imagens/DeepLab.png}
-    \caption{Arquitetura do modelo DeepLabv3+ \cite{DeepLab-image}.}
+    \includegraphics[width=\linewidth]{imagens/deeplab-implementado.png}
+    \caption{Arquitetura do DeepLabv3+ implementado neste trabalho: o ASPP processa o mapa da ResNet-152 a $1/32$ da resolução com quatro convoluções paralelas e um ramo de \textit{pooling} global; sua saída é ampliada $8$ vezes e concatenada (cat) às características de baixo nível da \textit{layer1}, a $1/4$ da resolução e reduzidas a $48$ canais, antes do decodificador e da interpolação final. $C$ indica o número de canais e a fração, a resolução em relação à entrada.}
     \label{fig:DeepLab-example.png}
 \end{figure}
 

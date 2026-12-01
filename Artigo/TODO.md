@@ -133,7 +133,7 @@ Números de linha referem-se à versão original do `main.tex` e ficaram defasad
   - Código: `modules/models/fcn.py` (ResNet-152 + Conv 3×3/1×1 + interpolação bilinear direta, sem fusões).
   - `referencias.bib` l. 228–237: fonte da figura é um artigo de ressonância cardíaca.
 
-- [ ] **24. Figura 6 (DeepLabv3+) com "Upsample by 4" após o ASPP**
+- [x] **24. Figura 6 (DeepLabv3+) com "Upsample by 4" após o ASPP** → substituída por diagrama próprio (`imagens/deeplab-implementado.png`).
   - Arquivo: `Artigo/imagens/DeepLab.png` — saída do ASPP com "Upsample by 4" antes do Concat.
   - Código: `modules/models/deeplabv3.py` l. 33 (ASPP em 1/32 interpolado para 1/4, fator 8).
 
