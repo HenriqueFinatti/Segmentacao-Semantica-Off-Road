@@ -222,22 +222,22 @@ Números de linha referem-se à versão original do `main.tex` e ficaram defasad
   - Máscaras em `dataset/*/mask` são gravadas com trilha = 1 (ficam pretas se abertas direto); converter para 0/255 ao montar a figura.
   - Posicionar na Metodologia e remover `imagens/YamahaDataset.png` (l. 314–319).
 
-- [ ] **Conferir épocas, tempos e métricas de validação (itens 7 e 14)**
+- [x] **Conferir épocas, tempos e métricas de validação (itens 7 e 14)** → atualizado com os `stats.md` finais (DeepLabv3+: época 52, 3 h 53 min 40 s, acurácia val. 99,35%, mIoU val. 97,96%; FCN: época 23, 1 h 45 min 42 s, 98,58%, 95,67%) e tempos no teste (12,9/13,7 ms e 10,8/11,4 ms).
   - Texto (Resultados, DeepLabv3+): melhor época 16ª e tempo total 57 min 13 s.
   - Texto (Resultados, FCN): melhor época 19ª e tempo total 1 h 10 min 29 s.
-  - Conferir em `results/configuracoes/<id>/statistics/stats.md` ("Total de Épocas", mensagem da melhor época, "Tempo Total"): melhor época = maior mIoU de validação; época final = melhor + 5.
+  - Conferir em `results/configuracoes/<id>/statistics/stats.md` ("Total de Épocas", mensagem da melhor época, "Tempo Total"): melhor época = maior mIoU de validação; época final = melhor + 10 (paciência 10 no treino final).
   - Texto (Resultados): acurácia de validação 99,08% / 98,51% e mIoU de validação 97,16% / 95,48% (DeepLabv3+ / FCN). Conferir no `stats.md` que são valores de validação (linhas "Acurácia Val." e "mIoU Val."), não de treino.
 
-- [ ] **Conferir "sem divergência" nas curvas de loss (item 8)**
+- [x] **Conferir "sem divergência" nas curvas de loss (item 8)** → não se confirmou (loss de validação sobe a partir da época ~14 no DeepLabv3+ e ~12 na FCN); texto reescrito e figuras trocadas por `01_loss.png`.
   - Texto (Resultados, DeepLabv3+ e FCN): "a loss de validação acompanhou a de treinamento [...] sem divergência".
   - Conferir em `results/configuracoes/<id>/images/01_loss.png` de cada modelo; Henrique enviará os gráficos atualizados ao final dos ajustes.
   - Decidir se `01_loss.png` substitui ou acompanha `04_convergence.png` no artigo (o gráfico de convergência não mostra a loss de validação; ver também item 14).
 
-- [ ] **Conferir "oscilações pontuais" nos tempos de vídeo (item 15)**
+- [x] **Conferir "oscilações pontuais" nos tempos de vídeo (item 15)** → confirmado (picos de até 259,7 ms no DeepLabv3+ e 176,2 ms na FCN).
   - Texto (Resultados, DeepLabv3+): "As distribuições de tempo revelam baixa variância [...] com oscilações pontuais nos quadros do vídeo."
   - Conferir em `09_tempo_inferencia_*` (vídeo) de cada modelo; se não houver oscilação, remover a frase.
 
-- [ ] **Preencher a latência do CARLA (item 16)**
+- [x] **Preencher a latência do CARLA (item 16)** → 16,8 ms (59,5 FPS), do `summary.json` final; figura do CARLA trocada por `imagens/carla-execucao.png`.
   - Texto (Resultados, CARLA): marcadores vermelhos `\textcolor{red}{XX,XX}` ms e `\textcolor{red}{XX}` FPS.
   - Preencher com a média de `inference_ms` do `summary.json` da execução usada como resultado (`results/carla/<execução>/summary.json`); FPS = 1000 / média.
 
@@ -251,8 +251,19 @@ Números de linha referem-se à versão original do `main.tex` e ficaram defasad
   - `modules/driving/recorder.py` (`build_comparison`): rótulo "Mascara do modelo" sai sem acento (OpenCV não desenha acentos).
   - Antes de gravar a execução final, trocar por um rótulo sem acentos (ex.: "Resultado do modelo") e substituir `imagens/implementacao-seg-tempo-real.png` por um quadro da nova execução.
 
-- [ ] **Copiar os gráficos de resultados para o artigo (item 27)**
-  - `Artigo/imagens/resultados/deeplabv3+/`: `04_convergence.png`, `09_tempo_inferencia_teste.png`, `09_tempo_inferencia_video.png` (de `results/configuracoes/<id do DeepLabv3+>/images/`).
-  - `Artigo/imagens/resultados/fcn/`: os mesmos três arquivos (de `results/configuracoes/<id da FCN>/images/`).
-  - `Artigo/imagens/resultados/comparacao/`: `avaliacao_teste.png`, `tempo_inferencia_teste.png`, `tempo_inferencia_video.png` (de `results/comparacao/`).
-  - Se `01_loss.png` entrar no artigo (item 8), copiar também para as pastas de cada modelo.
+- [x] **Copiar os gráficos de resultados para o artigo (item 27)**
+  - [x] `01_loss.png` de cada modelo copiado e usado no lugar de `04_convergence.png` (item 8).
+  - [x] `comparacao/tempo_inferencia_media.png` e `comparacao/tempo_inferencia_por_imagem.png` (interface, teste).
+  - [x] `deeplabv3+/tempo_inferencia_video.png` (GOPR1250).
+  - [x] `fcn/tempo_inferencia_video.png` (GOPR1250).
+  - [x] `comparacao/avaliacao_teste.png` não enviado → figura substituída pela Tabela `tab:metricas-teste` (dados dos `avaliacao_teste.md`).
+
+- [x] **Configuração do treino final diferente do texto** → corrigido (batch 5 e paciência 10 na Metodologia, nos Resultados e no fluxograma; conforme `stats.md` do DeepLabv3+ e da FCN).
+
+- [x] **Números ainda antigos, marcados em vermelho no PDF**
+  - [x] Métricas de teste (Comparação dos Resultados) e parágrafo de escolha do modelo (ainda tinha $5,2$ / $88,6\%$ / $83,4\%$ / $93,3\%$, sem vermelho).
+  - [x] Tempos do DeepLabv3+ no vídeo GOPR1250.
+  - [x] Tempos da FCN no vídeo GOPR1250 (12,2 ms; mediana 12,3; P95 12,6; máx. 38,9; 82,1 FPS).
+- [x] **Figuras de tempo de inferência** → só as enviadas: tempo por imagem no teste (figura única para os dois modelos), tempo médio no teste (comparação) e um gráfico de vídeo por modelo; figuras por modelo do teste e comparação em vídeo removidas.
+
+- [x] **Métricas do CARLA no texto** → parágrafo com volta completa, afastamento lateral, roda fora da borda, linhas encontradas e erro de esterço (`summary.json`).

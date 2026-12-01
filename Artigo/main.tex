@@ -665,10 +665,10 @@ de dados garante que a rede neural desenvolva a generalização necessária para
 e em trilhas rurais com características visuais distintas \cite{s26061944, s19112577}.
 
 O ajuste fino é realizado sobre toda a rede, sem congelamento de camadas, com o otimizador Adam, taxa de aprendizado de $10^{-4}$ 
-e lotes de $4$ imagens, embaralhadas a cada época. A função de perda é a entropia cruzada ponderada, com pesos $1,0$ para o fundo e $9,0$ 
+e lotes de $5$ imagens, embaralhadas a cada época. A função de perda é a entropia cruzada ponderada, com pesos $1,0$ para o fundo e $9,0$ 
 para a trilha, de modo a compensar o desbalanceamento entre as classes e penalizar mais fortemente os erros sobre a região navegável \cite{GARCIAGARCIA201841}. 
 Ao fim de cada época, o modelo é avaliado no conjunto de validação e os pesos com o maior mIoU de validação são preservados. 
-O treinamento é interrompido por \textit{early stopping} quando o mIoU de validação não melhora por $5$ épocas consecutivas, sem limite 
+O treinamento é interrompido por \textit{early stopping} quando o mIoU de validação não melhora por $10$ épocas consecutivas, sem limite 
 fixo de épocas; assim, o modelo final corresponde à melhor época, e não à última. As duas arquiteturas são treinadas com exatamente 
 os mesmos hiperparâmetros.
 
@@ -740,37 +740,40 @@ assegura que o sistema não apenas ``enxergue'' o caminho, mas o faça com a agi
 
 A análise do processo de convergência do modelo DeepLabv3+ demonstra a eficácia do treinamento 
 e a rápida estabilização dos parâmetros da rede para a identificação de trilhas \textit{off-road}. 
-Os registros de treinamento indicam que a função de perda (\textit{loss}) 
-apresentou uma trajetória decrescente contínua (Figura~\ref{fig:deeplab-convergencia}). O maior mIoU de validação foi obtido na $16^{\text{a}}$ 
+Os registros de treinamento indicam que a função de perda (\textit{loss}) de treinamento 
+apresentou trajetória decrescente ao longo de todo o treinamento (Figura~\ref{fig:deeplab-loss}). O maior mIoU de validação foi obtido na $52^{\text{a}}$ 
 época, cujos pesos foram preservados como modelo final, e o mecanismo de \textit{early stopping} encerrou o 
-treinamento após $5$ épocas consecutivas sem melhora, com tempo total de $57\text{ minutos e } 13\text{ segundos}$. Concomitantemente, 
-a acurácia de validação alcançou o pico de $99,08\%$ ($0,9908$), 
-enquanto o \textbf{mIoU} de validação atingiu a marca de $97,16\%$ ($0,9716$). 
+treinamento após $10$ épocas consecutivas sem melhora, com tempo total de $3\text{ horas}, 53\text{ minutos e } 40\text{ segundos}$. Concomitantemente, 
+a acurácia de validação alcançou o pico de $99,35\%$ ($0,9935$), 
+enquanto o \textbf{mIoU} de validação atingiu a marca de $97,96\%$ ($0,9796$). 
 Como o mIoU de treinamento é calculado pela média dos lotes e o de validação sobre o conjunto completo, as duas 
 curvas não são diretamente comparáveis; a verificação de sobreajuste (\textit{overfitting}) baseia-se, portanto, nas 
-curvas de \textit{loss}, calculadas com a mesma função nos dois conjuntos. A \textit{loss} de validação acompanhou a 
-de treinamento até a melhor época, sem divergência, indicando que o módulo ASPP foi capaz de capturar as bordas da 
-trilha sem incorrer em sobreajuste \cite{LATEEF2019321, Sgibnev2020}. Portanto, a 
-estabilização rápida e os elevados índices de $mIoU$ confirmam que a 
+curvas de \textit{loss}, calculadas com a mesma função nos dois conjuntos. A \textit{loss} de validação atingiu seu 
+mínimo por volta da $14^{\text{a}}$ época e, a partir daí, passou a crescer lentamente enquanto a de treinamento continuava 
+a cair, o que indica um sobreajuste leve. Esse comportamento é típico de um modelo que se torna cada vez mais confiante 
+em suas predições: a entropia cruzada penaliza fortemente os poucos pixels classificados com alta confiança na classe 
+errada, elevando a \textit{loss} mesmo quando a proporção de acertos se mantém ou melhora. De fato, o mIoU de validação 
+continuou a melhorar até a melhor época, razão pela qual o modelo final é selecionado por essa métrica, e não pela 
+\textit{loss} \cite{LATEEF2019321, Sgibnev2020}. Portanto, os elevados índices de mIoU de validação indicam que a 
 arquitetura atingiu um estado de aprendizado robusto e espacialmente 
 preciso para a classificação densa de pixels em terrenos não 
 estruturados \cite{BEYCIMEN2026113680, s19112577}. 
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=\linewidth]{imagens/resultados/deeplabv3+/04_convergence.png}
-    \caption{Métricas do modelo DeepLabv3+.}
-    \label{fig:deeplab-convergencia}
+    \includegraphics[width=\linewidth]{imagens/resultados/deeplabv3+/01_loss.png}
+    \caption{Evolução da \textit{loss} de treinamento e de validação do DeepLabv3+.}
+    \label{fig:deeplab-loss}
 \end{figure}
 
 Além da acurácia geométrica na delimitação das vias, a 
 viabilidade operacional da arquitetura é corroborada pelos 
 reduzidos tempos de inferência aferidos por quadro. Nos testes 
 sobre os quadros extraídos de um vídeo (Figura~\ref{fig:deeplab-tempo-video}), o modelo registrou tempo médio de
-processamento de $12,78\text{ ms}$ por quadro, com percentil 95 (P95) fixado 
-em $13,43\text{ ms}$; já na avaliação sobre o conjunto de teste estático (Figura~\ref{fig:deeplab-tempo-teste}),
-a latência média foi de $13,59\text{ ms}$ (P95 de $13,62\text{ ms}$). Essa faixa de 
-latência equivale a uma taxa de inferência entre $73\text{ e } 78\text{ FPS}$ (quadros por segundo), 
+processamento de $15,5\text{ ms}$ por quadro, com mediana de $14,6\text{ ms}$ e percentil 95 (P95) 
+de $15,0\text{ ms}$, sendo a média elevada por picos isolados de até $259,7\text{ ms}$; já na avaliação sobre o conjunto de teste estático (Figura~\ref{fig:tempo-teste-imagem}),
+a latência média foi de $12,9\text{ ms}$ (P95 de $13,7\text{ ms}$). No conjunto de teste, essa 
+latência equivale a uma taxa de inferência de $77,5\text{ FPS}$ (quadros por segundo), 
 posicionando a rede amplamente dentro dos requisitos de tempo real 
 para direção autônoma (tipicamente, latência inferior a 
 $33,3\text{ ms}$ por quadro) \cite{10742323, BEYCIMEN2026113680}. As distribuições 
@@ -783,29 +786,29 @@ veiculares em tempo real \cite{Maturana2017, 10.1145/3729420}.
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=\linewidth]{imagens/resultados/deeplabv3+/09_tempo_inferencia_teste.png}
-    \caption{Tempo de inferência do teste do modelo DeepLabv3+.}
-    \label{fig:deeplab-tempo-teste}
+    \includegraphics[width=\linewidth]{imagens/resultados/comparacao/tempo_inferencia_por_imagem.png}
+    \caption{Tempo de inferência de cada uma das $1.669$ imagens do conjunto de teste para a FCN e o DeepLabv3+.}
+    \label{fig:tempo-teste-imagem}
 \end{figure}
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=\linewidth]{imagens/resultados/deeplabv3+/09_tempo_inferencia_video.png}
-    \caption{Tempo de inferência do vídeo do modelo DeepLabv3+.}
+    \includegraphics[width=\linewidth]{imagens/resultados/deeplabv3+/tempo_inferencia_video.png}
+    \caption{Tempo de inferência por quadro do DeepLabv3+ no vídeo de treino da equipe Baja ($13.302$ quadros); a linha tracejada indica a média.}
     \label{fig:deeplab-tempo-video}
 \end{figure}
 
 A arquitetura FCN demonstrou elevada estabilidade de aprendizado e convergência eficaz durante a tarefa 
 de segmentação semântica para identificação de trilhas \textit{off-road}. 
-Os registros de treinamento indicam que a função \textit{loss} apresentou um 
-declínio contínuo e progressivo (Figura~\ref{fig:fcn-convergencia}), enquanto a acurácia de validação atingiu o valor 
-máximo de $98,51\%$ ($0,9851$) e o \textbf{mIoU} de validação alcançou o 
-pico de $95,48\%$ ($0,9548$) na $19^{\text{a}}$ época, cujos pesos foram preservados como modelo final; 
-o \textit{early stopping} encerrou o treinamento após $5$ épocas consecutivas sem melhora, totalizando 
-$1\text{ hora}, 10\text{ minutos e } 29\text{ segundos}$. Assim como no DeepLabv3+, a \textit{loss} de validação 
-acompanhou a de treinamento sem divergência, confirmando a consistência do desempenho sem a ocorrência de 
-sobreajuste (\textit{overfitting}), demonstrando que, mesmo sem a fusão de camadas intermediárias, a projeção 
-convolucional sobre a ResNet-152 extraiu características espaciais com alta fidelidade \cite{Long2015, GARCIAGARCIA201841}. Portanto, 
+Os registros de treinamento indicam que a \textit{loss} de treinamento apresentou 
+declínio progressivo (Figura~\ref{fig:fcn-loss}), enquanto a acurácia de validação atingiu o valor 
+máximo de $98,58\%$ ($0,9858$) e o \textbf{mIoU} de validação alcançou o 
+pico de $95,67\%$ ($0,9567$) na $23^{\text{a}}$ época, cujos pesos foram preservados como modelo final; 
+o \textit{early stopping} encerrou o treinamento após $10$ épocas consecutivas sem melhora, totalizando 
+$1\text{ hora}, 45\text{ minutos e } 42\text{ segundos}$. Assim como no DeepLabv3+, a \textit{loss} de validação 
+atingiu seu mínimo cedo, por volta da $12^{\text{a}}$ época, e depois cresceu lentamente, indicando o mesmo sobreajuste 
+leve nas probabilidades, enquanto o mIoU de validação seguiu melhorando até a melhor época. Ainda assim, mesmo sem a 
+fusão de camadas intermediárias, a projeção convolucional sobre a ResNet-152 extraiu características espaciais com alta fidelidade \cite{Long2015, GARCIAGARCIA201841}. Portanto, 
 os elevados índices quantitativos obtidos ratificam a capacidade 
 da FCN de realizar a classificação densa de pixels com acurácia 
 espacial, consolidando o modelo como uma \textit{baseline} sólida para a percepção de 
@@ -813,19 +816,19 @@ terrenos não estruturados \cite{Long2015, Maturana2017, Sgibnev2020}.
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=\linewidth]{imagens/resultados/fcn/04_convergence.png}
-    \caption{Métricas do modelo FCN.}
-    \label{fig:fcn-convergencia}
+    \includegraphics[width=\linewidth]{imagens/resultados/fcn/01_loss.png}
+    \caption{Evolução da \textit{loss} de treinamento e de validação da FCN.}
+    \label{fig:fcn-loss}
 \end{figure}
 
 
 Sob a perspectiva da eficiência computacional, o modelo FCN destacou-se por apresentar 
 reduzidos tempos de inferência por quadro, superando amplamente as exigências de tempo real. Na 
-avaliação sobre o conjunto de teste estático (Figura~\ref{fig:fcn-tempo-teste}), a latência média de 
-inferência registrada foi de $11,25\text{ ms}$ por 
-quadro, com percentil 95 (P95) fixado em $11,28\text{ ms}$; já nos testes 
-sobre os quadros extraídos de um vídeo (Figura~\ref{fig:fcn-tempo-video}), o tempo médio manteve-se em $11,47\text{ ms}$ por quadro, 
-com P95 de $12,26\text{ ms}$. Por prescindir de módulos de
+avaliação sobre o conjunto de teste estático (Figura~\ref{fig:tempo-teste-imagem}), a latência média de 
+inferência registrada foi de $10,8\text{ ms}$ por 
+quadro, com percentil 95 (P95) fixado em $11,4\text{ ms}$; já nos testes 
+sobre os quadros extraídos de um vídeo (Figura~\ref{fig:fcn-tempo-video}), o tempo médio foi de $12,2\text{ ms}$ por quadro, 
+com mediana de $12,3\text{ ms}$, P95 de $12,6\text{ ms}$ e picos isolados de até $38,9\text{ ms}$. Por prescindir de módulos de
 amostragem multi-escala de alta densidade computacional, 
 a estrutura puramente convolucional da FCN proporciona um 
 fluxo de dados direto, garantindo baixa variação na latência 
@@ -837,23 +840,16 @@ veicular \cite{Maturana2017, 10.1145/3729420}.
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=\linewidth]{imagens/resultados/fcn/09_tempo_inferencia_teste.png}
-    \caption{Tempo de inferência do teste do modelo FCN.}
-    \label{fig:fcn-tempo-teste}
-\end{figure}
-
-\begin{figure}[t]
-    \centering
-    \includegraphics[width=\linewidth]{imagens/resultados/fcn/09_tempo_inferencia_video.png}
-    \caption{Tempo de inferência do vídeo do modelo FCN.}
+    \includegraphics[width=\linewidth]{imagens/resultados/fcn/tempo_inferencia_video.png}
+    \caption{Tempo de inferência por quadro da FCN no vídeo de treino da equipe Baja ($13.302$ quadros); a linha tracejada indica a média.}
     \label{fig:fcn-tempo-video}
 \end{figure}
 
 
 Em síntese, a combinação de elevada acurácia geométrica com notável velocidade de 
 processamento consolida a FCN como uma solução altamente competitiva para a
-segmentação de trilhas em sequências de vídeo. A obtenção de um $mIoU$ máximo de $95,48\%$ 
-aliada a taxas de inferência superiores a $87\text{ FPS}$ em vídeo permite atualizar a máscara de trilha em alta 
+segmentação de trilhas em sequências de vídeo. A obtenção de um $mIoU$ máximo de $95,67\%$ 
+aliada a uma taxa média de $82,1\text{ FPS}$ em vídeo permite atualizar a máscara de trilha em alta 
 frequência. Como cada quadro é segmentado de forma independente, sem suavização temporal, essa frequência não assegura 
 por si só a estabilidade das bordas entre quadros consecutivos, mas encurta o intervalo entre atualizações, favorecendo 
 um mapa de trafegabilidade sempre atualizado para o controle do veículo. Dessa forma, 
@@ -866,32 +862,51 @@ ambientes \textit{off-road} \cite{KABIR2025102644, BEYCIMEN2026113680, 10742323}
 
 A análise comparativa executada no conjunto de teste revelou a clara 
 superioridade da arquitetura DeepLabv3+ sobre o modelo FCN em todas as métricas de 
-segmentação semântica avaliadas. Evidências quantitativas (Figura~\ref{fig:comparacao-metricas}) demonstram que o 
-DeepLabv3+ alcançou uma acurácia global de $98,3\%$ ($0,983$) e um mIoU de $93,3\%$ ($0,933$), 
-superando os $97,4\%$ de acurácia e $90,2\%$ de mIoU obtidos pela FCN. Na métrica crítica 
-de IoU específica da classe \textit{Trilha}, o DeepLabv3+ atingiu $88,6\%$, estabelecendo 
-uma vantagem de $5,2$ pontos percentuais em relação aos $83,4\%$ registrados pela FCN. As 
-demais métricas seguiram a mesma tendência favorável ao DeepLabv3+, incluindo Precisão ($94,8\%$ vs. $92,3\%$), 
-\textit{Recall} ($93,2\%$ vs. $89,6\%$) e F1-score ($94,0\%$ vs. $90,9\%$). Dessa 
+segmentação semântica avaliadas. Evidências quantitativas (Tabela~\ref{tab:metricas-teste}) demonstram que o 
+DeepLabv3+ alcançou uma acurácia global de $98,41\%$ ($0,9841$) e um mIoU de $93,89\%$ ($0,9389$), 
+superando os $97,63\%$ de acurácia e $91,06\%$ de mIoU obtidos pela FCN. Na métrica crítica 
+de IoU específica da classe \textit{Trilha}, o DeepLabv3+ atingiu $89,61\%$, estabelecendo 
+uma vantagem de $4,75$ pontos percentuais em relação aos $84,86\%$ registrados pela FCN. Essa vantagem na IoU da trilha se repete nos três \textit{datasets}, sendo maior no Freiburg Forest ($8,36$ pontos percentuais) e menor no Synthetic Offroad ($4,62$ pontos percentuais), enquanto o CaSSeD apresentou os menores valores absolutos para ambos os modelos. As 
+demais métricas seguiram a mesma tendência favorável ao DeepLabv3+, incluindo Precisão ($95,56\%$ vs. $92,88\%$), 
+\textit{Recall} ($93,51\%$ vs. $90,77\%$) e F1-score ($94,52\%$ vs. $91,81\%$). Dessa 
 forma, a avaliação no conjunto de teste confirma que o refinamento do decodificador do DeepLabv3+ 
 provê maior fidelidade geométrica na delimitação de vias não pavimentadas.
 
-\begin{figure}[t]
+\begin{table}[t]
     \centering
-    \includegraphics[width=\linewidth]{imagens/resultados/comparacao/avaliacao_teste.png}
-    \caption{Comparação das métricas dos modelos FCN e DeepLabv3+.}
-    \label{fig:comparacao-metricas}
-\end{figure}
+    \caption{Métricas no conjunto de teste ($1.669$ imagens), calculadas a partir da matriz de confusão acumulada sobre todos os pixels; a classe positiva é a trilha.}
+    \label{tab:metricas-teste}
+    \small
+    \begin{tabular}{lcc}
+        \hline
+        \textbf{Métrica} & \textbf{FCN} & \textbf{DeepLabv3+} \\
+        \hline
+        Acurácia & 97,63\% & 98,41\% \\
+        mIoU & 91,06\% & 93,89\% \\
+        IoU da trilha & 84,86\% & 89,61\% \\
+        IoU do fundo & 97,27\% & 98,16\% \\
+        Precisão & 92,88\% & 95,56\% \\
+        \textit{Recall} & 90,77\% & 93,51\% \\
+        F1-score & 91,81\% & 94,52\% \\
+        \hline
+        \multicolumn{3}{l}{\textbf{IoU da trilha por \textit{dataset}}} \\
+        \hline
+        Freiburg Forest (136) & 78,05\% & 86,41\% \\
+        Synthetic Offroad (1.234) & 93,38\% & 98,00\% \\
+        CaSSeD (299) & 71,55\% & 76,93\% \\
+        \hline
+    \end{tabular}
+\end{table}
 
 Sob a perspectiva da eficiência computacional em inferência, a FCN registrou latências por quadro 
 ligeiramente menores, contudo ambas as redes demonstraram taxas de processamento 
 amplamente compatíveis com os requisitos de operação em tempo real. Nos testes 
-sobre os quadros extraídos de um vídeo (Figura~\ref{fig:comparacao-tempo-video}), a FCN obteve um tempo médio de inferência de $11,47\text{ ms}$ 
-por quadro, enquanto o DeepLabv3+ registrou $12,78\text{ ms}$. Na avaliação sobre o conjunto de 
-teste estático (Figura~\ref{fig:comparacao-tempo-teste}), a FCN apresentou latência média de $11,25\text{ ms}$ frente a $13,59\text{ ms}$ 
+sobre os quadros extraídos do mesmo vídeo (Figuras~\ref{fig:deeplab-tempo-video} e~\ref{fig:fcn-tempo-video}), a FCN obteve um tempo médio de inferência de $12,2\text{ ms}$ 
+por quadro, enquanto o DeepLabv3+ registrou $15,5\text{ ms}$. Na avaliação sobre o conjunto de 
+teste estático (Figura~\ref{fig:comparacao-tempo-teste}), a FCN apresentou latência média de $10,8\text{ ms}$ frente a $12,9\text{ ms}$ 
 do DeepLabv3+. Embora a estrutura puramente convolucional da FCN proporcione um fluxo 
 de dados marginalmente mais veloz, o DeepLabv3+ manteve, em ambos os cenários, 
-latência inferior à metade do limite de $33,3\text{ ms}$ estipulado para sistemas 
+latência média inferior à metade do limite de $33,3\text{ ms}$ estipulado para sistemas 
 embarcados automotivos \cite{BEYCIMEN2026113680, 10.1145/3729420}. Consequentemente, a 
 penalidade computacional associada às amostragens paralelas 
 do ASPP mostra-se desprezível na prática, assegurando que o
@@ -900,24 +915,17 @@ perceptiva do veículo autônomo \cite{Maturana2017, BEYCIMEN2026113680}.
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=\linewidth]{imagens/resultados/comparacao/tempo_inferencia_teste.png}
-    \caption{Comparação dos tempos de inferência no teste dos modelos.}
+    \includegraphics[width=\linewidth]{imagens/resultados/comparacao/tempo_inferencia_media.png}
+    \caption{Tempo médio de inferência por imagem no conjunto de teste; o traço indica a média mais ou menos um desvio padrão.}
     \label{fig:comparacao-tempo-teste}
-\end{figure}
-
-\begin{figure}[t]
-    \centering
-    \includegraphics[width=\linewidth]{imagens/resultados/comparacao/tempo_inferencia_video.png}
-    \caption{Comparação dos tempos de inferência no vídeo dos modelos.}
-    \label{fig:comparacao-tempo-video}
 \end{figure}
 
 Com base no balanço integrado entre qualidade geométrica de segmentação e 
 viabilidade computacional, a arquitetura DeepLabv3+ foi selecionada como o modelo 
 definitivo para compor o sistema de percepção do projeto. A tomada de 
-decisão fundamenta-se precipuamente no ganho expressivo de $5,2$ pontos percentuais na 
-IoU da classe \textit{Trilha} ($88,6\%$ no DeepLabv3+ contra $83,4\%$ na FCN), associado a 
-um mIoU global de $93,3\%$ \cite{Sgibnev2020, BEYCIMEN2026113680, 10742323}. 
+decisão fundamenta-se precipuamente no ganho expressivo de $4,75$ pontos percentuais na 
+IoU da classe \textit{Trilha} ($89,61\%$ no DeepLabv3+ contra $84,86\%$ na FCN), associado a 
+um mIoU global de $93,89\%$ \cite{Sgibnev2020, BEYCIMEN2026113680, 10742323}. 
 Dado que o objetivo primordial da navegação autônoma em biomas não estruturados é a 
 delimitação exata do solo navegável frente à vegetação circundante e aos obstáculos
 laterais, a maior fidelidade de borda fornecida pelo DeepLabv3+ traduz-se diretamente em 
@@ -961,17 +969,29 @@ pista em curvas fechadas e aclives acentuados \cite{10742323, BEYCIMEN2026113680
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=\linewidth]{imagens/implementacao-seg-tempo-real.png} 
+    \includegraphics[width=\linewidth]{imagens/carla-execucao.png} 
     \caption{Visualização da integração do DeepLabv3+ no CARLA: à esquerda, a câmera de acompanhamento posicionada atrás do veículo, usada apenas para visualização; à direita, acima, a imagem da câmera frontal com a trilha mantida pela filtragem em vermelho e os pontos usados no esterço em amarelo; à direita, abaixo, a máscara binária predita pelo modelo, antes da filtragem.} 
     \label{fig:carla} 
 \end{figure} 
+
+Para quantificar o desempenho em malha fechada, registrou-se, a cada passo da simulação, a posição do veículo 
+em relação à linha central da rota de referência do mapa. Na execução final, com o clima \texttt{ClearNoon}, o veículo 
+completou a volta no mapa \texttt{Offroad\_2}, percorrendo $669,4\text{ m}$ de um percurso de $674,1\text{ m}$ (a volta 
+é encerrada a menos de $5\text{ m}$ do ponto final) em $1.312$ passos, o que corresponde a cerca de $131\text{ s}$ a 
+$10\text{ Hz}$. A velocidade média foi de $4,96\text{ m/s}$, e o critério de saída de pista não foi acionado em nenhum 
+momento. O afastamento lateral médio em relação à linha central foi de $0,39\text{ m}$, com máximo de $2,34\text{ m}$, 
+e estima-se que uma das rodas tenha ultrapassado a borda da trilha em apenas $0,84\%$ dos passos. A trilha foi 
+encontrada nas três linhas de referência em $99,85\%$ dos quadros. O esterço calculado a partir da máscara diferiu do 
+esterço de referência, obtido dos pontos da rota, em $0,052$ em média (P95 de $0,165$, em uma escala de $-1$ a $1$). 
+Por se tratar de uma única volta em um único clima, esses números caracterizam a execução realizada, e não a robustez 
+do sistema a outras condições de iluminação ou de terreno.
 
 A execução bem-sucedida das rotas no mapa \texttt{Offroad\_2} validou a 
 viabilidade prática da arquitetura DeepLabv3+ como motor perceptual primário para a 
 condução \textit{off-road}. Durante os ensaios dinâmicos, a 
 inferência por quadro, incluindo o pré-processamento da imagem e a transferência da 
-máscara para a CPU, sustentou uma latência média de \textcolor{red}{XX,XX}$\text{ ms}$ 
-(aproximadamente \textcolor{red}{XX}$\text{ FPS}$), permitindo que o ciclo de 
+máscara para a CPU, sustentou uma latência média de $16,8\text{ ms}$ 
+(aproximadamente $59,5\text{ FPS}$), permitindo que o ciclo de 
 controle recebesse atualizações semânticas sem atrasos perceptíveis no acionamento dos atuadores 
 veiculares. O cálculo do esterço como média das três linhas de referência atenuou variações bruscas no volante virtual e, nos 
 quadros em que a trilha não foi detectada, a manutenção do último comando de esterço válido preservou a continuidade 
