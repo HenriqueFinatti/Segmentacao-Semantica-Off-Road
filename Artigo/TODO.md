@@ -146,7 +146,7 @@ Números de linha referem-se à versão original do `main.tex` e ficaram defasad
   - Arquivo: `Artigo/imagens/implementacao-seg-tempo-real.png` — painel esquerdo rotulado "CARLA" (visão de trás do carro); painéis sem marcação (a), (b), (c); rótulo "Mascara do modelo" sem acento.
   - Código: `carla_client/env.py` l. 79–89 e `modules/driving/recorder.py` l. 38, 105–112 (painel "CARLA" = câmera de acompanhamento atrás e acima do carro, não usada pelo modelo).
 
-- [ ] **27. Figuras de resultados apontam para caminhos inexistentes / não versionados**
+- [x] **27. Figuras de resultados apontam para caminhos inexistentes / não versionados** → caminhos trocados para `Artigo/imagens/resultados/`; arquivos pendentes (ver "A fazer na máquina final").
   - Texto (l. 716, 742, 749, 773, 797, 804, 840, 863, 870): `../results/deeplabv3+/images/...`, `../results/fcn/images/...`, `../results/comparacao/...`.
   - Repositório: `results/` contém só `configuracoes/`, `registro.json`, `logs_sistema.txt`; `.gitignore` (seção Interface) ignora `results/`.
   - `results/configuracoes/<id>/images/`: só 01–05, 07, 08 (sem `09_tempo_inferencia_*`).
@@ -246,3 +246,9 @@ Números de linha referem-se à versão original do `main.tex` e ficaram defasad
 - [ ] **(Opcional) Rótulo sem acento na figura do CARLA (item 26)**
   - `modules/driving/recorder.py` (`build_comparison`): rótulo "Mascara do modelo" sai sem acento (OpenCV não desenha acentos).
   - Antes de gravar a execução final, trocar por um rótulo sem acentos (ex.: "Resultado do modelo") e substituir `imagens/implementacao-seg-tempo-real.png` por um quadro da nova execução.
+
+- [ ] **Copiar os gráficos de resultados para o artigo (item 27)**
+  - `Artigo/imagens/resultados/deeplabv3+/`: `04_convergence.png`, `09_tempo_inferencia_teste.png`, `09_tempo_inferencia_video.png` (de `results/configuracoes/<id do DeepLabv3+>/images/`).
+  - `Artigo/imagens/resultados/fcn/`: os mesmos três arquivos (de `results/configuracoes/<id da FCN>/images/`).
+  - `Artigo/imagens/resultados/comparacao/`: `avaliacao_teste.png`, `tempo_inferencia_teste.png`, `tempo_inferencia_video.png` (de `results/comparacao/`).
+  - Se `01_loss.png` entrar no artigo (item 8), copiar também para as pastas de cada modelo.
