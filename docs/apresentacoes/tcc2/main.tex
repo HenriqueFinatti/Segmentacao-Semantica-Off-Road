@@ -12,7 +12,7 @@
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta,calc}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.16}
 
@@ -84,14 +84,35 @@
     {\footnotesize\color{black!70} #2}
   \end{minipage}%
 }
+\newcommand{\pendente}{\textcolor{red}{\textbf{?}}}
 \newcommand{\ok}{{\color{verde}\boldmath$\checkmark$}}
 \newcommand{\mudou}{{\color{amarelo}\boldmath$\approx$}}
 \newcommand{\rotulo}[2]{\tikz[baseline=(t.base)]\node[fill=#1, text=white, rounded corners=2pt, inner sep=2.5pt, font=\scriptsize\bfseries] (t) {#2};}
 
+% Slide de vídeo: {título}{rótulo}{contexto}{rodapé}
+% O espaço reservado à esquerda deve ser trocado por um quadro do vídeo.
+\newcommand{\videoslide}[4]{%
+  \begin{frame}{#1}
+    \begin{columns}[c]
+      \column{0.60\textwidth}
+        \centering
+        \videoplaceholder{8.4cm}{4.8cm}{Vídeo: #1}
+      \column{0.38\textwidth}
+        \rotulo{azulFEI}{#2}
+        \vspace{0.35cm}
+
+        {\small #3}
+        \vspace{0.35cm}
+
+        {\scriptsize\color{grayFEI} #4}
+    \end{columns}
+  \end{frame}
+}
+
 %=======================================================================%
 \begin{document}
 
-%------------------------------ 1. Título ------------------------------%
+%------------------------------ Título ------------------------------%
 {
 \setbeamertemplate{footline}{}
 \begin{frame}
@@ -117,7 +138,146 @@
 \end{frame}
 }
 
-%------------------------- 2. Do TCC1 ao TCC2 --------------------------%
+%======================== CONTEXTUALIZAÇÃO =============================%
+
+%------------------------ Contexto e motivação -------------------------%
+\begin{frame}{Contexto e motivação}
+  \begin{columns}[c]
+    \column{0.56\textwidth}
+      \begin{itemize}
+        \setlength{\itemsep}{9pt}
+        \item Veículos autônomos precisam interpretar o ambiente para decidir por onde seguir
+        \item Ambientes \textit{off-road} não têm faixas nem padrão de via: terreno irregular, vegetação e sombras
+        \item A decisão precisa ser tomada em tempo real, a cada quadro
+      \end{itemize}
+      \vspace{0.3cm}
+      {\small\color{black!75} Aplicação de interesse: veículos da equipe Baja FEI}
+    \column{0.40\textwidth}
+      \centering
+      \includegraphics[height=0.72\textheight]{introducao-segmentacao-binaria.png}
+  \end{columns}
+\end{frame}
+
+%------------------------------ Objetivo -------------------------------%
+\begin{frame}{Objetivo}
+  \vspace{0.1cm}
+  \begin{tikzpicture}
+    \node[fill=fundoclaro, rounded corners=5pt, inner sep=9pt, text width=0.93\textwidth, align=flush left] {%
+      \large Desenvolver e validar um sistema de \textbf{segmentação semântica} para identificar
+      \textbf{caminhos trafegáveis} em ambientes \textit{off-road}};
+  \end{tikzpicture}
+
+  \vspace{0.45cm}
+  \begin{columns}[T]
+    \column{0.24\textwidth}
+      {\color{azulFEI}\bfseries\Large 1}\\[0.05cm]
+      \small Treinar \textbf{FCN} e \textbf{DeepLabv3+} com dados reais e sintéticos
+    \column{0.24\textwidth}
+      {\color{azulFEI}\bfseries\Large 2}\\[0.05cm]
+      \small Comparar \textbf{precisão} e \textbf{tempo de inferência}
+    \column{0.24\textwidth}
+      {\color{azulFEI}\bfseries\Large 3}\\[0.05cm]
+      \small Integrar o melhor modelo a um veículo no \textbf{CARLA}
+    \column{0.24\textwidth}
+      {\color{azulFEI}\bfseries\Large 4}\\[0.05cm]
+      \small Aplicar a segmentação em \textbf{vídeos reais}
+  \end{columns}
+
+  \vspace{0.5cm}
+  {\small\textbf{\color{azulFEI}Hipótese:} o DeepLabv3+ segmenta melhor que a FCN, por combinar contexto multiescala e detalhes de borda.}
+\end{frame}
+
+%------------------------ Segmentação semântica ------------------------%
+\begin{frame}{Segmentação semântica}
+  \noindent Classifica \textbf{cada pixel} da imagem, atribuindo a ele um rótulo de classe.
+  \vspace{0.2cm}
+
+  \centering
+  \includegraphics[width=0.62\textwidth]{SegSemantica.png}\\[0.05cm]
+  {\scriptsize\color{grayFEI} Fonte: Jaikumar \textit{et al.}}
+
+  \vspace{0.15cm}
+  \raggedright
+  \begin{itemize}\small
+    \item Diferente da classificação (um rótulo por imagem) e da detecção (caixas), indica \textbf{a forma exata} de cada região
+    \item Neste trabalho: duas classes, \textbf{trilha} e \textbf{fundo}
+  \end{itemize}
+\end{frame}
+
+%---------------------------- FCN e DeepLabv3+ -------------------------%
+\begin{frame}{FCN e DeepLabv3+}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+      {\bfseries\color{azulFEI}\large FCN} {\scriptsize\color{grayFEI} (Long \textit{et al.}, 2015)}
+      \vspace{0.25cm}
+
+      \centering
+      \begin{tikzpicture}[
+          b/.style={draw=azulFEI, line width=0.7pt, rounded corners=3pt, fill=fundoclaro, minimum height=0.75cm, text width=1.45cm, align=center, font=\scriptsize},
+          s/.style={-{Stealth[length=2mm]}, azulFEI, line width=0.8pt}]
+        \node[b] (e) {ResNet-152\\ (codificador)};
+        \node[b, right=0.3cm of e] (c) {Classificador\\ $1\times1$};
+        \node[b, right=0.3cm of c] (u) {Ampliação\\ $\times32$};
+        \draw[s] (e) -- (c); \draw[s] (c) -- (u);
+        \path (e.south) ++(0,-0.62) coordinate (fim);
+      \end{tikzpicture}
+
+      \vspace{0.12cm}
+      \raggedright
+      \begin{itemize}\small
+        \setlength{\itemsep}{4pt}
+        \item Rede totalmente convolucional: aceita imagens de qualquer tamanho
+        \item Simples e rápida
+        \item Sem fusão de camadas intermediárias (variante FCN-32s): a ampliação direta perde detalhes nas bordas
+      \end{itemize}
+    \column{0.48\textwidth}
+      {\bfseries\color{azulFEI}\large DeepLabv3+} {\scriptsize\color{grayFEI} (Chen \textit{et al.}, 2018)}
+      \vspace{0.25cm}
+
+      \centering
+      \begin{tikzpicture}[
+          b/.style={draw=azulFEI, line width=0.7pt, rounded corners=3pt, fill=fundoclaro, minimum height=0.75cm, text width=1.45cm, align=center, font=\scriptsize},
+          s/.style={-{Stealth[length=2mm]}, azulFEI, line width=0.8pt}]
+        \node[b] (e) {ResNet-152\\ (codificador)};
+        \node[b, right=0.3cm of e, fill=azulFEI, text=white] (a) {ASPP\\ multiescala};
+        \node[b, right=0.3cm of a] (d) {Decodificador};
+        \draw[s] (e) -- (a); \draw[s] (a) -- (d);
+        \draw[s, dashed] (e.south) -- ++(0,-0.35) -| node[pos=0.25, below, font=\tiny, text=azulFEI] {detalhes de baixo nível} (d.south);
+      \end{tikzpicture}
+
+      \vspace{0.12cm}
+      \raggedright
+      \begin{itemize}\small
+        \setlength{\itemsep}{4pt}
+        \item ASPP: convoluções dilatadas em várias taxas capturam contexto em escalas diferentes
+        \item O decodificador recupera os detalhes das bordas
+        \item Um pouco mais pesada
+      \end{itemize}
+  \end{columns}
+  \vspace{0.2cm}
+  {\scriptsize\color{grayFEI} Codificador das duas: ResNet-152 pré-treinada no ImageNet · parâmetros: FCN 67,6 M e DeepLabv3+ 75,0 M}
+\end{frame}
+
+%---------------------------- Simulador CARLA --------------------------%
+\begin{frame}{Simulador CARLA}
+  \begin{columns}[c]
+    \column{0.48\textwidth}
+      \begin{itemize}
+        \setlength{\itemsep}{8pt}
+        \item Simulador de código aberto para pesquisa em direção autônoma, baseado na Unreal Engine
+        \item Câmeras e sensores configuráveis, física de veículos e controle por API em Python
+        \item Permite testar o laço \textbf{percepção $\to$ controle} sem riscos e de forma repetível
+      \end{itemize}
+      \vspace{0.3cm}
+      {\small\color{grayFEI} Neste trabalho: CARLA 0.9.6 com um mapa \textit{off-road}}\\[0.1cm]
+      {\scriptsize\color{grayFEI} (Dosovitskiy \textit{et al.}, 2017)}
+    \column{0.50\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{carla-terceira-pessoa.png}
+  \end{columns}
+\end{frame}
+
+%------------------------- Do TCC1 ao TCC2 --------------------------%
 \begin{frame}{Do TCC1 ao TCC2}
   \noindent{\color{grayFEI} Próximos passos apresentados ao final do TCC1:}
   \vspace{0.25cm}
@@ -127,7 +287,7 @@
     \ok    & \textbf{Implementar o modelo FCN} & FCN com ResNet-152, comparada ao DeepLabv3+ \\
     \mudou & \textbf{Treinar com YAMAHA e Synthetic Offroad} & Synthetic Offroad incluído; YAMAHA substituído pelo \textbf{CaSSeD} \\
     \ok    & \textbf{Integrar o melhor modelo ao CARLA} & DeepLabv3+ guiando o veículo em malha fechada \\
-    \ok    & \textbf{Segmentar vídeos do Baja} & Baja, área \textit{off-road} da FEI, Igaratá e DiRT Rally \\
+    \ok    & \textbf{Segmentar vídeos do Baja} & Baja, área \textit{off-road} da FEI e DiRT Rally \\
   \end{tabular}
 
   \vspace{0.35cm}
@@ -141,118 +301,113 @@
   \end{columns}
 \end{frame}
 
-%--------------------- 3. Sugestões da banca do TCC1 -------------------%
+%--------------------- Sugestões da banca do TCC1 -------------------%
 \begin{frame}{Sugestões da banca do TCC1}
-  \vspace{0.15cm}
+  \vspace{0.3cm}
   \begin{columns}[T]
-    \column{0.33\textwidth}
+    \column{0.46\textwidth}
       \rotulo{verde}{ATENDIDAS}
-      \vspace{0.15cm}
-      \begin{itemize}\footnotesize
-        \setlength{\itemsep}{2pt}
-        \item CARLA em maiúsculas
-        \item Referências na ordem de citação
+      \vspace{0.3cm}
+      \begin{itemize}
+        \setlength{\itemsep}{8pt}
         \item Épocas definidas por \textit{early stopping}, não mais 80 fixas
         \item Tempo de inferência medido no teste e em vídeo
-        \item CARLA citado no resumo
-        \item Comparação FCN × DeepLabv3+ explícita
         \item Interface para treinar o modelo sem programar
+        \item Comparação de resultados FCN × DeepLabv3+
       \end{itemize}
-    \column{0.32\textwidth}
-      \rotulo{amarelo}{PARCIAIS}
-      \vspace{0.15cm}
-      \begin{itemize}\footnotesize
-        \setlength{\itemsep}{2pt}
-        \item Telemetria do Baja: a interface segmenta vídeos gravados, ainda não em tempo real
-        \item Comparação com outros trabalhos: citada, mas as tarefas diferem (binária × multiclasse)
-        \item Baja autônomo como objetivo de longo prazo
-      \end{itemize}
-    \column{0.32\textwidth}
+    \column{0.46\textwidth}
       \rotulo{vermelho}{NÃO ATENDIDAS}
-      \vspace{0.15cm}
-      \begin{itemize}\footnotesize
-        \setlength{\itemsep}{2pt}
+      \vspace{0.3cm}
+      \begin{itemize}
+        \setlength{\itemsep}{8pt}
         \item Terceira classe: obstáculos (galhos, pedras, buracos)
         \item Dois focos de precisão na imagem
         \item Luz frontal contra sombras
         \item \textit{Dataset} com imagens dos vídeos do Baja
+        \item Comparação com resultados de outros trabalhos
       \end{itemize}
   \end{columns}
 \end{frame}
 
-%--------------------------- 4. Datasets -------------------------------%
+%--------------------------- Interface (vídeo) ------------------------%
+\begin{frame}{Interface}
+  \begin{columns}[c]
+    \column{0.60\textwidth}
+      \centering
+      \videoplaceholder{8.4cm}{4.8cm}{Vídeo: demonstração da interface}
+    \column{0.38\textwidth}
+      Aplicação web local, aberta no navegador
+      \vspace{0.3cm}
+      \begin{itemize}\small
+        \setlength{\itemsep}{5pt}
+        \item \textbf{\textit{Datasets}:} montagem e pré-processamento
+        \item \textbf{Treino:} configuração e acompanhamento
+        \item \textbf{Desempenho:} comparação de métricas e tempos
+        \item \textbf{Segmentação:} imagens e vídeos
+      \end{itemize}
+      \vspace{0.3cm}
+      {\footnotesize\color{grayFEI} Permite que a equipe do Baja treine e use os modelos sem programar.}
+  \end{columns}
+\end{frame}
+
+%--------------------------- Datasets -------------------------------%
 \begin{frame}{\textit{Datasets} finais}
   \begin{columns}[c]
     \column{0.40\textwidth}
       \centering
       \includegraphics[height=0.78\textheight]{datasets-exemplos.png}
     \column{0.58\textwidth}
-      \textbf{Segmentação binária:} trilha (1) × fundo (0), imagens em $512 \times 512$
-      \vspace{0.25cm}
+      {\small\textbf{Segmentação binária:} trilha (1) × fundo (0), imagens em $512 \times 512$\par}
+      \vspace{0.2cm}
 
-      \renewcommand{\arraystretch}{1.2}
-      \begin{tabular}{@{}l l r@{}}
+      {\small
+      \renewcommand{\arraystretch}{1.25}
+      \begin{tabular}{@{}l r r r@{}}
         \toprule
-        \textit{Dataset} & Tipo & Imagens de teste \\
+        \textit{Dataset} & Treino & Validação & Teste \\
         \midrule
-        Freiburg Forest   & real      & 136 \\
-        Synthetic Offroad & sintético & 1.234 \\
-        CaSSeD            & real      & 299 \\
+        Freiburg Forest {\scriptsize\color{grayFEI}(real)}        & 196 & 34 & 136 \\
+        Synthetic Offroad {\scriptsize\color{grayFEI}(sintético)} & 4.196 & 740 & 1.234 \\
+        CaSSeD {\scriptsize\color{grayFEI}(real)}                 & 661 & 117 & 299 \\
         \midrule
-        \textbf{Total}    &           & \textbf{1.669} \\
+        \textbf{Total} & \textbf{5.053} & \textbf{891} & \textbf{1.669} \\
         \bottomrule
-      \end{tabular}
+      \end{tabular}\par}
 
-      \vspace{0.25cm}
+      \vspace{0.2cm}
       \begin{itemize}\footnotesize
-        \item Divisões de treino e teste dos autores; no CaSSeD, por trilha
-        \item 15\% do treino de cada \textit{dataset} para validação, com semente fixa
+        \item Freiburg e Synthetic: divisão oficial dos autores\\CaSSeD: dividido por trilha
+        \item Validação: 15\% do treino de cada \textit{dataset}, com semente fixa
         \item Mesmas imagens para os dois modelos
       \end{itemize}
   \end{columns}
 \end{frame}
 
-%------------------------- 5. FCN implementada -------------------------%
-\begin{frame}{FCN implementada}
-  \begin{columns}[c]
-    \column{0.55\textwidth}
-      \centering
-      \includegraphics[width=\linewidth]{fcn-implementada.png}
-    \column{0.42\textwidth}
-      \begin{itemize}\small
-        \setlength{\itemsep}{6pt}
-        \item ResNet-152 pré-treinada no ImageNet, sem \textit{avgpool} e \textit{fc}
-        \item Cabeça: Conv $3\times3$ (512) + BN, ReLU, Dropout $\to$ Conv $1\times1$ (2 classes)
-        \item Sem fusão de camadas intermediárias: ampliação bilinear direta $\times 32$, como a FCN-32s
-        \item \textbf{67,6 M} de parâmetros
-      \end{itemize}
-      \vspace{0.3cm}
-      {\footnotesize\color{grayFEI} DeepLabv3+: mesma implementação apresentada no TCC1 (75,0 M de parâmetros).}
-  \end{columns}
-\end{frame}
-
-%-------------------------- 6. Treinamento -----------------------------%
+%-------------------------- Treinamento -----------------------------%
 \begin{frame}{Treinamento}
   \noindent{\footnotesize
   \textbf{Mesma configuração para os dois modelos:} Adam, taxa $10^{-4}$, lotes de 5 · entropia cruzada ponderada (fundo 1, trilha 9) · \textit{early stopping} pelo mIoU de validação, paciência 10\par}
-  \vspace{0.15cm}
+  \vspace{0.08cm}
+  \noindent{\footnotesize
+  \textbf{Computador:} Intel Core i9-12900 · NVIDIA GeForce RTX 3080 · 32 GB de RAM · Linux Mint 22.3\par}
+  \vspace{0.12cm}
   \begin{columns}[T]
     \column{0.49\textwidth}
       \centering
       {\bfseries\color{azulFEI} DeepLabv3+}\\[0.1cm]
-      \includegraphics[width=0.82\linewidth]{resultados/deeplabv3+/01_loss.png}\\[0.05cm]
+      \includegraphics[width=0.76\linewidth]{resultados/deeplabv3+/01_loss.png}\\[0.05cm]
       {\footnotesize Melhor época: \textbf{52} · mIoU de validação \textbf{97,96\%} · 3 h 53 min}
     \column{0.49\textwidth}
       \centering
       {\bfseries\color{azulFEI} FCN}\\[0.1cm]
-      \includegraphics[width=0.82\linewidth]{resultados/fcn/01_loss.png}\\[0.05cm]
+      \includegraphics[width=0.76\linewidth]{resultados/fcn/01_loss.png}\\[0.05cm]
       {\footnotesize Melhor época: \textbf{23} · mIoU de validação \textbf{95,67\%} · 1 h 45 min}
   \end{columns}
   \vspace{0.1cm}
   {\scriptsize\color{grayFEI} A \textit{loss} de validação sobe levemente após o início (sobreajuste leve nas probabilidades), mas o mIoU de validação segue melhorando até a melhor época.}
 \end{frame}
 
-%----------------------- 7. Resultados no teste ------------------------%
+%----------------------- Resultados no teste ------------------------%
 \begin{frame}{Resultados no conjunto de teste}
   \begin{columns}[c]
     \column{0.56\textwidth}
@@ -285,7 +440,12 @@
   {\scriptsize\color{grayFEI} 1.669 imagens · métricas calculadas sobre a matriz de confusão acumulada · classe positiva: trilha}
 \end{frame}
 
-%----------------------- 8. Tempo de inferência ------------------------%
+%-------------------------- Vídeo: treino do Baja ----------------------%
+\videoslide{Treino da equipe Baja}{AVALIAÇÃO QUALITATIVA}
+  {Gravação de um treino da equipe Baja da FEI (13.302 quadros), fora dos \textit{datasets} de treino.}
+  {Segmentado pela FCN e pelo DeepLabv3+ · sem máscaras anotadas · os tempos do próximo slide foram medidos neste vídeo}
+
+%----------------------- Tempo de inferência ------------------------%
 \begin{frame}{Tempo de inferência}
   \begin{columns}[c]
     \column{0.58\textwidth}
@@ -331,95 +491,75 @@
   \end{columns}
 \end{frame}
 
-%---------------------------- 9. Interface -----------------------------%
-\begin{frame}{Interface}
-  \begin{columns}[c]
-    \column{0.58\textwidth}
-      \centering
-      \imageplaceholder{8.2cm}{4.8cm}{Captura de tela da interface\\(a inserir)}
-    \column{0.40\textwidth}
-      Aplicação web local, aberta no navegador
-      \vspace{0.3cm}
-      \begin{itemize}\small
-        \setlength{\itemsep}{5pt}
-        \item \textbf{\textit{Datasets}:} montagem e pré-processamento
-        \item \textbf{Treino:} configuração e acompanhamento
-        \item \textbf{Desempenho:} comparação de métricas e tempos
-        \item \textbf{Segmentação:} imagens e vídeos
-      \end{itemize}
-      \vspace{0.3cm}
-      {\footnotesize\color{grayFEI} Permite que a equipe do Baja treine e use os modelos sem programar.}
-  \end{columns}
-\end{frame}
-
-%---------------------------- 10–13. Vídeos ----------------------------%
-% Cada slide de vídeo: espaço reservado à esquerda (trocar por um quadro do vídeo) e contexto à direita.
-\newcommand{\videoslide}[4]{%
-  \begin{frame}{#1}
-    \begin{columns}[c]
-      \column{0.60\textwidth}
-        \centering
-        \videoplaceholder{8.4cm}{4.8cm}{Vídeo: #1}
-      \column{0.38\textwidth}
-        \rotulo{azulFEI}{AVALIAÇÃO QUALITATIVA}
-        \vspace{0.35cm}
-
-        {\small #2}
-        \vspace{0.35cm}
-
-        {\small\textbf{\color{azulFEI}O que observar}}\\[0.1cm]
-        {\small #3}
-        \vspace{0.35cm}
-
-        {\scriptsize\color{grayFEI} #4}
-    \end{columns}
-  \end{frame}
-}
-
-\videoslide{Treino da equipe Baja}
-  {Gravação de um treino da equipe Baja da FEI, fora dos \textit{datasets} de treino.}
-  {Delimitação da trilha com o veículo em movimento e a estabilidade da máscara entre quadros.}
-  {Segmentado pela FCN e pelo DeepLabv3+ · sem máscaras anotadas}
-
-\videoslide{Área \textit{off-road} da FEI}
-  {Gravação própria em uma área \textit{off-road} dentro do campus da FEI.}
-  {Generalização para um local que os modelos nunca viram.}
-  {Segmentado pela FCN e pelo DeepLabv3+ · sem máscaras anotadas}
-
-\videoslide{Via \textit{off-road} em Igaratá}
-  {Gravação em uma via \textit{off-road} na cidade de Igaratá.}
-  {Terreno e vegetação diferentes dos \textit{datasets} de treino.}
-  {Segmentado pela FCN e pelo DeepLabv3+ · sem máscaras anotadas}
-
-\videoslide{DiRT Rally}
-  {Trecho do jogo DiRT Rally: um domínio gráfico diferente de todos os dados de treino.}
-  {Se a trilha continua sendo reconhecida fora das imagens reais e do Synthetic Offroad.}
-  {Segmentado pela FCN e pelo DeepLabv3+ · sem máscaras anotadas}
-
-%----------------------- 14. Navegação no CARLA ------------------------%
-\begin{frame}{Navegação no CARLA}
-  \noindent{\small\color{grayFEI} CARLA 0.9.6 · mapa \texttt{Offroad\_2} · modo síncrono a 10 Hz · Nissan Patrol}
-  \vspace{0.5cm}
+%------------------- Generalização: cenários nunca vistos --------------%
+\begin{frame}{Generalização: cenários nunca vistos}
+  \vspace{0.2cm}
+  Os modelos foram aplicados a gravações que não pertencem a nenhum \textit{dataset} de treino.
+  \vspace{0.6cm}
 
   \centering
   \begin{tikzpicture}[
-      etapa/.style={draw=azulFEI, line width=0.8pt, rounded corners=4pt, fill=fundoclaro,
-                    minimum height=1.45cm, text width=1.75cm, align=center, font=\scriptsize},
-      seta/.style={-{Stealth[length=2.5mm]}, azulFEI, line width=1pt}]
-    \node[etapa] (cam) {\textbf{Câmera frontal}\\ $800\times600$, FOV $90^\circ$};
-    \node[etapa, right=0.3cm of cam] (rec) {\textbf{Recorte}\\ linhas 92 a 508};
-    \node[etapa, right=0.3cm of rec, fill=azulFEI, text=white] (dl) {\textbf{DeepLabv3+}\\ máscara $512\times512$};
-    \node[etapa, right=0.3cm of dl] (fil) {\textbf{Filtragem}\\ maior região, $\geq 200$ px};
-    \node[etapa, right=0.3cm of fil] (lin) {\textbf{3 linhas}\\ 5, 7 e 9 m à frente};
-    \node[etapa, right=0.3cm of lin] (pp) {\textbf{Pure Pursuit}\\ esterço};
-    \foreach \a/\b in {cam/rec, rec/dl, dl/fil, fil/lin, lin/pp} \draw[seta] (\a) -- (\b);
+      card/.style={fill=fundoclaro, rounded corners=5pt, inner sep=8pt, anchor=north west}]
+    \node[card] (a) at (0,0) {\parbox[t][1.9cm][t]{4.1cm}{\raggedright {\color{azulFEI}\bfseries\large Área da FEI}\\[0.15cm]
+      \small Gravação própria em uma área \textit{off-road} do campus}};
+    \node[card] (c) at (5.3,0) {\parbox[t][1.9cm][t]{4.1cm}{\raggedright {\color{azulFEI}\bfseries\large \vphantom{Á}DiRT Rally}\\[0.15cm]
+      \small Jogo de rali: um domínio gráfico diferente de todos os dados de treino}};
   \end{tikzpicture}
 
-  \vspace{0.45cm}
+  \vspace{0.6cm}
+  \raggedright
+  {\footnotesize\color{grayFEI} Avaliação qualitativa: os vídeos não têm máscaras anotadas · segmentados pelo DeepLabv3+}
+\end{frame}
+
+\videoslide{Área \textit{off-road} da FEI}{AVALIAÇÃO QUALITATIVA}
+  {Gravação própria em uma área \textit{off-road} dentro do campus da FEI.}
+  {Segmentado pelo DeepLabv3+ · sem máscaras anotadas}
+
+\videoslide{DiRT Rally}{AVALIAÇÃO QUALITATIVA}
+  {Trecho do jogo DiRT Rally: um domínio gráfico diferente de todos os dados de treino.}
+  {Segmentado pelo DeepLabv3+ · sem máscaras anotadas · do jogo para o simulador: a seguir, o CARLA}
+
+%----------------------- Navegação no CARLA ------------------------%
+\begin{frame}{Navegação no CARLA}
+  \centering
+  \begin{tikzpicture}[
+      etapa/.style={draw=azulFEI, line width=0.7pt, rounded corners=3pt, fill=white,
+                    minimum height=1.25cm, text width=1.6cm, align=center, font=\scriptsize},
+      seta/.style={-{Stealth[length=2.5mm]}, azulFEI, line width=1.1pt},
+      passo/.style={-{Stealth[length=1.8mm]}, azulFEI, line width=0.8pt},
+      rot/.style={font=\scriptsize, text=black!75, align=center}]
+    % CARLA: etapas
+    \node[etapa, text width=2.1cm, minimum height=0.95cm] (cap) at (0,0.72) {\textbf{Captura o quadro}\\ câmera frontal};
+    \node[etapa, text width=2.1cm, minimum height=0.95cm] (apl) at (0,-0.72) {\textbf{Aplica a ação}\\ atualiza a posição};
+    \draw[passo] (apl.west) -- ++(-0.22,0) |- (cap.west);
+    \begin{scope}[on background layer]
+      \node[draw=azulFEI, line width=1pt, rounded corners=5pt, fill=fundoclaro, inner sep=0.3cm,
+            fit=(cap)(apl), label={[font=\small\bfseries, text=azulFEI, anchor=south west]north west:CARLA 0.9.6}] (carla) {};
+    \end{scope}
+    % Nosso sistema: etapas
+    \node[etapa, anchor=west, fill=azulFEI!15] (seg) at ([xshift=3.0cm]carla.east) {\textbf{Segmentação}\\ DeepLabv3+};
+    \node[etapa, right=0.3cm of seg] (fil) {\textbf{Filtragem}\\ maior região de trilha};
+    \node[etapa, right=0.3cm of fil] (lin) {\textbf{3 linhas}\\ 5, 7 e 9 m à frente};
+    \node[etapa, right=0.3cm of lin] (pp) {\textbf{Direção}\\ Pure Pursuit e velocidade};
+    \foreach \a/\b in {seg/fil, fil/lin, lin/pp} \draw[passo] (\a) -- (\b);
+    \begin{scope}[on background layer]
+      \node[draw=azulFEI, line width=1pt, rounded corners=5pt, fill=fundoclaro, inner xsep=0.3cm, inner ysep=0.87cm,
+            fit=(seg)(fil)(lin)(pp), label={[font=\small\bfseries, text=azulFEI, anchor=south west]north west:Nosso sistema}] (sis) {};
+    \end{scope}
+    % Comunicação
+    \draw[seta] (cap.east -| carla.east) -- node[rot, above] {quadro $800\times600$\\ + estado do veículo} (cap.east -| sis.west);
+    \draw[seta] (apl.east -| sis.west) -- node[rot, below] {esterço, acelerador\\ e freio} (apl.east -| carla.east);
+  \end{tikzpicture}
+
+  \vspace{0.2cm}
+  {\small\color{azulFEI}$\circlearrowright$\ \textbf{Modo síncrono a 10 Hz:} o CARLA só avança para o próximo passo depois de receber a ação}
+
+  \vspace{0.3cm}
+  \raggedright
   \begin{columns}[T]
     \column{0.46\textwidth}
       \centering
-      $\displaystyle \kappa = \frac{2y}{x^2 + y^2} \qquad \delta = \frac{\kappa}{0{,}267}$\\[0.25cm]
+      $\displaystyle \kappa = \frac{2y}{x^2 + y^2} \qquad \delta = \frac{\kappa}{0{,}267}$\\[0.2cm]
       {\scriptsize\color{grayFEI} $y$: deslocamento lateral do centro da trilha; $x$: distância à frente.\\ Esterço final: média das linhas em que a trilha foi encontrada.}
     \column{0.46\textwidth}
       \begin{itemize}\footnotesize
@@ -430,7 +570,12 @@
   \end{columns}
 \end{frame}
 
-%--------------------- 15. CARLA: resultados e vídeo -------------------%
+%--------------------------- Vídeo: volta no CARLA ---------------------%
+\videoslide{Volta no CARLA}{NAVEGAÇÃO AUTÔNOMA}
+  {Volta completa no mapa \texttt{Offroad\_2}, com o DeepLabv3+ guiando o veículo em tempo real.}
+  {Painéis: visão do veículo · sobreposição da trilha · máscara do modelo}
+
+%-------------------------- CARLA: resultados ---------------------------%
 \begin{frame}{CARLA: resultados}
   \begin{columns}[T]
     \column{0.34\textwidth}
@@ -448,16 +593,12 @@
     \column{0.64\textwidth}
       \centering
       \vspace{0.1cm}
-      \begin{tikzpicture}
-        \node[inner sep=0] (img) {\includegraphics[width=\linewidth]{carla-execucao.png}};
-        \node[anchor=south east, fill=azulFEI, text=white, rounded corners=3pt, font=\scriptsize\bfseries, inner sep=4pt]
-          at ([xshift=-0.15cm,yshift=0.15cm]img.south east) {$\blacktriangleright$\ Vídeo da volta completa};
-      \end{tikzpicture}\\[0.15cm]
+      \includegraphics[width=\linewidth]{carla-execucao.png}\\[0.15cm]
       {\scriptsize\color{grayFEI} Clima \texttt{ClearNoon} · velocidade média de 4,96 m/s · trilha encontrada nas 3 linhas em 99,85\% dos quadros}
   \end{columns}
 \end{frame}
 
-%--------------------- 16. Conclusões e limitações ---------------------%
+%--------------------- Conclusões e limitações ---------------------%
 \begin{frame}{Conclusões e limitações}
   \begin{columns}[T]
     \column{0.31\textwidth}
@@ -491,7 +632,7 @@
   \end{columns}
 \end{frame}
 
-%------------------------------ 17. Fim --------------------------------%
+%------------------------------ Fim --------------------------------%
 {
 \setbeamertemplate{footline}{}
 \begin{frame}
@@ -511,5 +652,26 @@
   \marcaFEI{0.9cm}
 \end{frame}
 }
+
+\appendix
+%--------------------- Slide de apoio: FCN implementada --------------%
+% Fica depois do encerramento; só é mostrado se a banca perguntar.
+\begin{frame}{Apoio: FCN implementada}
+  \begin{columns}[c]
+    \column{0.55\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{fcn-implementada.png}
+    \column{0.42\textwidth}
+      \begin{itemize}\small
+        \setlength{\itemsep}{6pt}
+        \item ResNet-152 pré-treinada no ImageNet, sem \textit{avgpool} e \textit{fc}
+        \item Cabeça: Conv $3\times3$ (512) + BN, ReLU, Dropout $\to$ Conv $1\times1$ (2 classes)
+        \item Sem fusão de camadas intermediárias: ampliação bilinear direta $\times 32$, como a FCN-32s
+        \item \textbf{67,6 M} de parâmetros
+      \end{itemize}
+      \vspace{0.3cm}
+      {\footnotesize\color{grayFEI} DeepLabv3+: mesma implementação apresentada no TCC1 (75,0 M de parâmetros).}
+  \end{columns}
+\end{frame}
 
 \end{document}
