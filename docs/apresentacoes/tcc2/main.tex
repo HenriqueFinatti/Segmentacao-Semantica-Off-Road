@@ -356,7 +356,7 @@
   \begin{columns}[c]
     \column{0.60\textwidth}
       \centering
-      \videoplaceholder{8.4cm}{4.8cm}{Vídeo: demonstração da interface}
+      \videolink{Inteface}
     \column{0.38\textwidth}
       Aplicação web local, aberta no navegador
       \vspace{0.3cm}
@@ -681,26 +681,5 @@
   \end{tikzpicture}
 \end{frame}
 }
-
-\appendix
-%--------------------- Slide de apoio: FCN implementada --------------%
-% Fica depois do encerramento; só é mostrado se a banca perguntar.
-\begin{frame}{Apoio: FCN implementada}
-  \begin{columns}[c]
-    \column{0.55\textwidth}
-      \centering
-      \includegraphics[width=\linewidth]{fcn-implementada.png}
-    \column{0.42\textwidth}
-      \begin{itemize}\small
-        \setlength{\itemsep}{6pt}
-        \item ResNet-152 pré-treinada no ImageNet, sem \textit{avgpool} e \textit{fc}
-        \item Cabeça: Conv $3\times3$ (512) + BN, ReLU, Dropout $\to$ Conv $1\times1$ (2 classes)
-        \item Sem fusão de camadas intermediárias: ampliação bilinear direta $\times 32$, como a FCN-32s
-        \item \textbf{67,6 M} de parâmetros
-      \end{itemize}
-      \vspace{0.3cm}
-      {\footnotesize\color{grayFEI} DeepLabv3+: mesma implementação apresentada no TCC1 (75,0 M de parâmetros).}
-  \end{columns}
-\end{frame}
 
 \end{document}
