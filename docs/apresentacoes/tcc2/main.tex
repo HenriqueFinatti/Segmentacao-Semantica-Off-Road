@@ -89,14 +89,36 @@
 \newcommand{\mudou}{{\color{amarelo}\boldmath$\approx$}}
 \newcommand{\rotulo}[2]{\tikz[baseline=(t.base)]\node[fill=#1, text=white, rounded corners=2pt, inner sep=2.5pt, font=\scriptsize\bfseries] (t) {#2};}
 
-% Slide de vídeo: {título}{rótulo}{contexto}{rodapé}
-% O espaço reservado à esquerda deve ser trocado por um quadro do vídeo.
-\newcommand{\videoslide}[4]{%
+% Pasta dos vídeos (caminho completo). Ajuste esta linha se a pasta mudar de lugar
+% ou se a apresentação for aberta em outro computador.
+\newcommand{\pastavideos}{/home/henrique/Documents/git/Segmentacao-Semantica-Off-Road/docs/apresentacoes/tcc2/videos}
+
+% Miniatura clicável de um vídeo da pasta de vídeos: {arquivo sem .mp4}
+% Usa um link file://, que o leitor de PDF entrega ao reprodutor padrão do sistema.
+% Se imagens/thumb-<arquivo>.jpg não existir, mostra o espaço reservado.
+\newcommand{\videolink}[1]{%
+  \href{file://\pastavideos/#1.mp4}{%
+    \IfFileExists{imagens/thumb-#1.jpg}{%
+      \begin{tikzpicture}
+        \node[inner sep=0] (img) {\includegraphics[width=8.4cm,height=4.8cm,keepaspectratio]{thumb-#1.jpg}};
+        \fill[white, opacity=0.85] (img.center) circle (0.62);
+        \fill[azulFEI] (img.center) circle (0.55);
+        \fill[white] ($(img.center)+(-0.18,0.3)$) -- ($(img.center)+(-0.18,-0.3)$) -- ($(img.center)+(0.30,0)$) -- cycle;
+      \end{tikzpicture}%
+    }{%
+      \videoplaceholder{8.4cm}{4.8cm}{Vídeo: #1.mp4}%
+    }%
+  }\\[0.1cm]
+  {\scriptsize\color{azulFEI!80!black} Clique para reproduzir}%
+}
+
+% Slide de vídeo: {título}{rótulo}{contexto}{rodapé}{arquivo do vídeo, sem .mp4}
+\newcommand{\videoslide}[5]{%
   \begin{frame}{#1}
     \begin{columns}[c]
       \column{0.60\textwidth}
         \centering
-        \videoplaceholder{8.4cm}{4.8cm}{Vídeo: #1}
+        \videolink{#5}
       \column{0.38\textwidth}
         \rotulo{azulFEI}{#2}
         \vspace{0.35cm}
@@ -443,7 +465,7 @@
 %-------------------------- Vídeo: treino do Baja ----------------------%
 \videoslide{Treino da equipe Baja}{AVALIAÇÃO QUALITATIVA}
   {Gravação de um treino da equipe Baja da FEI (13.302 quadros), fora dos \textit{datasets} de treino.}
-  {Segmentado pela FCN e pelo DeepLabv3+ · sem máscaras anotadas · os tempos do próximo slide foram medidos neste vídeo}
+  {Segmentado pela FCN e pelo DeepLabv3+ · sem máscaras anotadas · os tempos do próximo slide foram medidos neste vídeo}{Baja}
 
 %----------------------- Tempo de inferência ------------------------%
 \begin{frame}{Tempo de inferência}
@@ -513,11 +535,11 @@
 
 \videoslide{Área \textit{off-road} da FEI}{AVALIAÇÃO QUALITATIVA}
   {Gravação própria em uma área \textit{off-road} dentro do campus da FEI.}
-  {Segmentado pelo DeepLabv3+ · sem máscaras anotadas}
+  {Segmentado pelo DeepLabv3+ · sem máscaras anotadas}{FEI}
 
 \videoslide{DiRT Rally}{AVALIAÇÃO QUALITATIVA}
   {Trecho do jogo DiRT Rally: um domínio gráfico diferente de todos os dados de treino.}
-  {Segmentado pelo DeepLabv3+ · sem máscaras anotadas · do jogo para o simulador: a seguir, o CARLA}
+  {Segmentado pelo DeepLabv3+ · sem máscaras anotadas · do jogo para o simulador: a seguir, o CARLA}{Dirt}
 
 %----------------------- Navegação no CARLA ------------------------%
 \begin{frame}{Navegação no CARLA}
@@ -573,7 +595,7 @@
 %--------------------------- Vídeo: volta no CARLA ---------------------%
 \videoslide{Volta no CARLA}{NAVEGAÇÃO AUTÔNOMA}
   {Volta completa no mapa \texttt{Offroad\_2}, com o DeepLabv3+ guiando o veículo em tempo real.}
-  {Painéis: visão do veículo · sobreposição da trilha · máscara do modelo}
+  {Painéis: visão do veículo · sobreposição da trilha · máscara do modelo}{comparacao}
 
 %-------------------------- CARLA: resultados ---------------------------%
 \begin{frame}{CARLA: resultados}
@@ -650,6 +672,13 @@
   {\small\color{grayFEI} Orientador: Prof. Dr. Isaac Jesus da Silva\par}
   \vspace{0.6cm}
   \marcaFEI{0.9cm}
+  % Link discreto para o vídeo de créditos (videos/creditos.mp4)
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[anchor=south east, inner sep=0] at ([xshift=-0.6cm,yshift=0.5cm]current page.south east) {%
+      \href{file://\pastavideos/creditos.mp4}{%
+        \tikz\node[draw=azulFEI, line width=0.8pt, rounded corners=8pt, fill=fundoclaro, text=azulFEI,
+                   font=\footnotesize\bfseries, inner xsep=8pt, inner ysep=4pt] {$\blacktriangleright$\ Créditos};}};
+  \end{tikzpicture}
 \end{frame}
 }
 

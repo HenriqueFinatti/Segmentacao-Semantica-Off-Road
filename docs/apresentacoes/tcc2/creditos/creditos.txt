@@ -1,0 +1,56 @@
+// Créditos do vídeo. Cada linha deste arquivo vira uma linha na tela.
+//   # Texto      -> título (letra grande, negrito)
+//   ## Texto     -> função (letra pequena, cinza)
+//   Texto        -> nome
+//   linha vazia  -> espaço entre blocos
+//   // texto     -> comentário (ignorado)
+
+# FIM
+
+
+## Orientador
+Prof. Dr. Isaac Jesus
+
+## Banca
+Fagner
+Perin
+
+## Time de Desenvolvimento
+Henrique Finatti
+Tiago Fagundes
+Mateus Marana
+
+## Agradecimentos
+Wilson Trebbi
+Alessandra Crispino
+Aline Cristina
+Edgar Betti
+Angela Betti
+
+Renato dos Santos
+Janete Deolinda
+Beatriz Russo
+Manuella Andrade
+Letícia Monteiro
+Vinicius Silva
+Marcelinha Andrade
+
+Kauan Baroni
+Gabriela Ferreira
+Russel
+
+Gabriela Bassegio
+⁠Andrezza
+⁠Vitoria Biondi
+⁠Laura Pinheiro
+⁠Julia Lopes
+Ester Lima
+Tarsila Padilha
+⁠Isabela
+⁠Renata
+⁠Julia Aronque
+Murilo Dessoti
+
+Gabriel Sá
+Giovanni Chahin
+Gabriel Albertini

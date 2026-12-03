@@ -38,3 +38,9 @@ raw/
 ##############################
 sessoes/
 results/
+
+##############################
+# Apresentações
+##############################
+# Vídeos grandes demais para o Git (o GitHub recusa arquivos acima de 100 MB)
+docs/apresentacoes/*/videos/
