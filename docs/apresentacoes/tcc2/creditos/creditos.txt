@@ -12,8 +12,8 @@
 Prof. Dr. Isaac Jesus
 
 ## Banca
-Fagner
-Perin
+Prof. Dr. Fagner de Assis Moura Pimentel
+Prof. Dr. Andre Luiz Perin
 
 ## Time de Desenvolvimento
 Henrique Finatti
@@ -35,6 +35,15 @@ Letícia Monteiro
 Vinicius Silva
 Marcelinha Andrade
 
+Elisangela Marana 
+Samir Assuena 
+Larissa Marana Assuena 
+Edilson Marana 
+Monise Autorino Marana 
+Murilo Marana 
+Etelvina Marana 
+Elizeu Marana 
+
 Kauan Baroni
 Gabriela Ferreira
 Russel
@@ -54,3 +63,10 @@ Murilo Dessoti
 Gabriel Sá
 Giovanni Chahin
 Gabriel Albertini
+
+Luan Victor
+Enzo Hugo
+Samuel José
+Isabella Benevenuto
+Cássio Vitiello
+Rafael Veronez
