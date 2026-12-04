@@ -7,5 +7,5 @@
 ../imagens/formatura.jpeg | Foto pra formatura
 ../imagens/givas.jpeg | Terceira Apresentacao do DoCarreto
 ../imagens/tcc_isaac.jpeg | Final de tcc1
-../imagens/tcc_convidados.jpeg | Convidados
-../imagens/thumb-Baja.jpg | Teste no Baja
+../imagens/tcc_convidados.jpeg | Amamos vocẽs
+../imagens/thumb-Baja.jpg | Fim
