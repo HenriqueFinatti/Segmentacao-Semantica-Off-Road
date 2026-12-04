@@ -3,6 +3,7 @@
 //   ## Texto     -> função (letra pequena, cinza)
 //   Texto        -> nome
 //   linha vazia  -> espaço entre blocos
+//   > Texto      -> frase final, parada no centro no fim do vídeo
 //   // texto     -> comentário (ignorado)
 
 # FIM
@@ -70,3 +71,10 @@ Samuel José
 Isabella Benevenuto
 Cássio Vitiello
 Rafael Veronez
+
+Marcio
+
+## Obrigado por tudo Isaac
+
+// Frase final (troque o ... pela frase; pode usar várias linhas com >)
+> Vejo muitos falando de ansiedade, mas quem ganhou a corrida foi a tartaruga...

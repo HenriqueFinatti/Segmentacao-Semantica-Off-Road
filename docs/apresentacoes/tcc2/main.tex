@@ -379,7 +379,7 @@
       \centering
       \includegraphics[height=0.78\textheight]{datasets-exemplos.png}
     \column{0.58\textwidth}
-      {\small\textbf{Segmentação binária:} trilha (1) × fundo (0), imagens em $512 \times 512$\par}
+      {\small\textbf{Segmentação binária:} trilha (1) × não trilha (0), imagens em $512 \times 512$\par}
       \vspace{0.2cm}
 
       {\small
@@ -408,7 +408,7 @@
 %-------------------------- Treinamento -----------------------------%
 \begin{frame}{Treinamento}
   \noindent{\footnotesize
-  \textbf{Mesma configuração para os dois modelos:} Adam, taxa $10^{-4}$, lotes de 5 · entropia cruzada ponderada (fundo 1, trilha 9) · \textit{early stopping} pelo mIoU de validação, paciência 10\par}
+  \textbf{Mesma configuração para os dois modelos:} Adam, lotes de 5 · fundo 1, trilha 9 · \textit{early stopping} pelo mIoU de validação, paciência 10\par}
   \vspace{0.08cm}
   \noindent{\footnotesize
   \textbf{Computador:} Intel Core i9-12900 · NVIDIA GeForce RTX 3080 · 32 GB de RAM · Linux Mint 22.3\par}
@@ -574,7 +574,7 @@
   \end{tikzpicture}
 
   \vspace{0.2cm}
-  {\small\color{azulFEI}$\circlearrowright$\ \textbf{Modo síncrono a 10 Hz:} o CARLA só avança para o próximo passo depois de receber a ação}
+  {\small\color{azulFEI}$\circlearrowright$\ \textbf{Modo síncrono:} o CARLA só avança para o próximo passo depois de receber a ação}
 
   \vspace{0.3cm}
   \raggedright

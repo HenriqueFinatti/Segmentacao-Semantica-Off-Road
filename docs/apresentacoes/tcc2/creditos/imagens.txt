@@ -1,0 +1,11 @@
+// Imagens que aparecem durante os créditos, na ordem (da mais antiga à mais recente).
+// Uma por linha:   caminho/da/imagem.jpg | legenda opcional
+// Os caminhos são relativos a esta pasta (creditos/). Ex.: ../imagens/foto.jpg
+// Linhas começando com // são ignoradas. Sem nenhuma imagem, os nomes sobem centralizados.
+//
+// Exemplos (tire as // do começo para usar):
+../imagens/formatura.jpeg | Foto pra formatura
+../imagens/givas.jpeg | Terceira Apresentacao do DoCarreto
+../imagens/tcc_isaac.jpeg | Final de tcc1
+../imagens/tcc_convidados.jpeg | Convidados
+../imagens/thumb-Baja.jpg | Teste no Baja
